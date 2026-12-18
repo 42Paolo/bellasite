@@ -1,0 +1,11 @@
+# Whitelist: only the website itself is published.
+# Everything else (images/ with client photos, BrandKit PDF, BRAND.md, CLAUDE.md,
+# the original shards folder) stays on this computer.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/css/
+!/js/
+!/assets/
+.DS_Store

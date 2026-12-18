@@ -1,0 +1,50 @@
+/* HERO — mosaic.
+   The mosaic is laid out on a fixed 1672 x 941 "stage" (the size of the source
+   artwork, so every coordinate in assets/hero/coordinate.json is in plain px).
+   js/hero.js scales the stage to the width of the section. */
+
+.hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+  overflow: hidden;
+  background: var(--color-cream);
+}
+
+.hero__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1672px;
+  height: 941px;
+  transform-origin: 0 0;
+  visibility: hidden;            /* shown by JS once every piece is decoded */
+}
+
+.hero__stage.is-ready { visibility: visible; }
+
+.hero__piece {
+  position: absolute;
+  display: block;
+  pointer-events: none;          /* only the nav tiles (links) take clicks */
+  will-change: transform, opacity;
+}
+
+.hero__piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Nav tiles: Ceramics / Prints / Projects */
+a.hero__piece { pointer-events: auto; cursor: pointer; }
+a.hero__piece:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: -6px;
+  border-radius: 40px;
+}
+
+/* Grout overlay (00-fughe.png) sits on top of everything */
+.hero__piece--grout { pointer-events: none; }

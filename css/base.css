@@ -1,0 +1,34 @@
+/* Brand tokens — source: BRAND.md (Isabella's Clay Shop brand kit).
+   Only these four colours are defined by the kit (plus white). */
+:root {
+  --color-green: #083312;
+  --color-orange: #E45F44;
+  --color-blue: #96B9E1;
+  --color-cream: #F9E8D9;
+  --color-white: #FFFFFF;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-green);
+}
+
+/* Visually hidden but readable by screen readers and search engines */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
