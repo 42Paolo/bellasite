@@ -32,6 +32,7 @@ export const VARIANTS = {
   cocci2: 'assets/hero/cocci2/',
   cocci4k: 'assets/hero/cocci4k/',
   scomposto: 'assets/hero/scomposto/',   // big tiles are SVG (vector lettering), shards are WebP
+  intero: 'assets/hero/intero/',         // same, but the whole mosaic: complete edge pieces + a margin around
 };
 export const DEFAULT_VARIANT = 'light';
 
