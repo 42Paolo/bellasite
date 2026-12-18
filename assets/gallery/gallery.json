@@ -1,0 +1,43 @@
+{
+  "_help": [
+    "THE GALLERY (opens from the central tile of the Scomposto mosaic). It scrolls for ever: when the last piece has gone by, the first comes round again.",
+    "Positions are numbers measured on a screen: x = % from the left, y = how far down the page, in screen heights x 100 (100 = one screen down), w = width in % of the screen width.",
+    "works: the photographs. file = picture in assets/gallery/works/, title = caption under it (the number 01, 02... is added by itself), alt = text for screen readers.",
+    "       wide = [x, y, w, depth] on computers; tall = [x, y, w] on phones (screens up to 750 px wide). depth: 1 = normal, a little higher or lower = a little faster or slower when scrolling (it gives the page depth).",
+    "       crop (optional) = show only part of the picture: ratio (width / height of the frame), zoom, origin (the point it zooms around).",
+    "shards: the little pieces of mosaic floating around. file = picture in assets/gallery/shards/, x y w as above, depth = 0.6 (far, slow) to 1.6 (near, fast; also turns more),",
+    "       blur = softness in pixels (close pieces are blurrier). On phones shards go to the left or right edge and are made a bit bigger by themselves.",
+    "loop: how long one round is, in screen heights x 100 (wide = computers, tall = phones). Make it a little longer than the last y, so there is a gap before the first piece comes back."
+  ],
+  "loop": { "wide": 305, "tall": 505 },
+  "works": [
+    { "file": "works/0.webp", "title": "Blue Blossom",      "alt": "Small bowls painted with blue flowers",          "wide": [18, 55, 14, 0.86],  "tall": [29, 79, 47] },
+    { "file": "works/1.webp", "title": "Poppy Vase",        "alt": "Cream vase painted with orange poppies",         "wide": [49, 47, 29, 1],     "tall": [56, 35, 60] },
+    { "file": "works/2.webp", "title": "Olive Forms",       "alt": "Green wavy-edged vases",                         "wide": [81, 42, 18, 0.94],  "tall": [66, 131, 47] },
+    { "file": "works/3.webp", "title": "Wildflower",        "alt": "Ceramic piece with wildflowers",                 "wide": [26, 126, 21, 1.04], "tall": [34, 186, 47] },
+    { "file": "works/4.webp", "title": "Indigo",            "alt": "Ceramic piece in indigo blue",                   "wide": [69, 147, 19, 0.89], "tall": [68, 240, 47] },
+    { "file": "works/5.webp", "title": "Studio Collection", "alt": "A collection of ceramics from the studio",       "wide": [43, 206, 31, 1.08], "tall": [43, 297, 47] },
+    { "file": "works/1.webp", "title": "Petal Study",       "alt": "Close-up of the orange poppies on the vase",     "wide": [80, 239, 16, 0.91], "tall": [69, 355, 47],
+      "crop": { "ratio": 1, "zoom": 1.9, "origin": "50% 65%" } },
+    { "file": "works/2.webp", "title": "Rhythm in Green",   "alt": "Green wavy-edged vases",                         "wide": [19, 264, 17, 1],    "tall": [34, 414, 47] },
+    { "file": "works/0.webp", "title": "Blue Blossom",      "alt": "Small bowls painted with blue flowers",          "wide": [55, 275, 19, 0.94], "tall": [58, 476, 47] }
+  ],
+  "shards": [
+    { "file": "shards/coccio-01.webp", "x": 24, "y": 22,  "w": 14, "depth": 1.23, "blur": 0 },
+    { "file": "shards/coccio-16.webp", "x": 5,  "y": 85,  "w": 23, "depth": 1.55, "blur": 5 },
+    { "file": "shards/coccio-03.webp", "x": 72, "y": 78,  "w": 11, "depth": 1.2,  "blur": 0 },
+    { "file": "shards/coccio-05.webp", "x": 98, "y": 63,  "w": 12, "depth": 1.46, "blur": 4 },
+    { "file": "shards/coccio-10.webp", "x": 85, "y": 14,  "w": 3,  "depth": 0.61, "blur": 4 },
+    { "file": "shards/coccio-06.webp", "x": 30, "y": 39,  "w": 2,  "depth": 0.75, "blur": 2 },
+    { "file": "shards/coccio-18.webp", "x": 57, "y": 104, "w": 8,  "depth": 0.78, "blur": 1 },
+    { "file": "shards/coccio-12.webp", "x": 92, "y": 118, "w": 15, "depth": 1.35, "blur": 2 },
+    { "file": "shards/coccio-13.webp", "x": 7,  "y": 150, "w": 9,  "depth": 1.18, "blur": 0 },
+    { "file": "shards/coccio-14.webp", "x": 47, "y": 157, "w": 12, "depth": 1.32, "blur": 0 },
+    { "file": "shards/coccio-04.webp", "x": 83, "y": 187, "w": 17, "depth": 1.45, "blur": 3 },
+    { "file": "shards/coccio-07.webp", "x": 62, "y": 185, "w": 4,  "depth": 0.65, "blur": 2 },
+    { "file": "shards/coccio-11.webp", "x": 14, "y": 205, "w": 13, "depth": 1.15, "blur": 0 },
+    { "file": "shards/coccio-08.webp", "x": 60, "y": 243, "w": 9,  "depth": 0.8,  "blur": 1 },
+    { "file": "shards/coccio-02.webp", "x": 96, "y": 274, "w": 22, "depth": 1.52, "blur": 5 },
+    { "file": "shards/coccio-15.webp", "x": 34, "y": 296, "w": 11, "depth": 1.22, "blur": 0 }
+  ]
+}

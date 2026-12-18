@@ -1,0 +1,203 @@
+/* PORTAL ZOOM — the "Scomposto" mosaic only (js/portal.js).
+   Door and deep space: brand palette only (green #083312, cream #F9E8D9, plus white).
+   Gallery (part 3): the colours and type of the reference page the client chose (see the variables
+   below) - NOT brand-kit colours, to be confirmed. */
+
+/* ---------- 1. The door: the central tile ---------- */
+
+.hero__piece.is-door { outline: none; }
+
+/* (the hover light of the door is the same as for every button: see "Buttons light up" in css/hero.css) */
+
+/* ---------- 2. The deep white space behind the tile ---------- */
+/* Same shape as the tile (js/portal.js uses the tile's own picture as the mask). */
+
+.hero__depth {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 58% at 50% 50%, var(--color-white) 0%, var(--color-white) 36%, var(--color-cream) 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ---------- 3. The gallery ---------- */
+/* Copied from the reference page the client chose. These four values are not in the brand kit (the kit has
+   no text colour defined yet): change them here when the kit says otherwise. */
+
+.gallery,
+.gallery__box {
+  --g-ink: #352216;                /* text */
+  --g-bg: #fbefe5;                 /* page */
+  --g-paper: #fff6ee;              /* enlarged-view panel */
+  --g-serif: Georgia, "Times New Roman", serif;   /* temporary, like --font-display-temp (see css/base.css) */
+}
+
+html.is-gallery-open { overflow: hidden; }
+
+.gallery {
+  position: fixed;
+  inset: 0;
+  z-index: 5;                      /* under the presentation switch (z-index 10) */
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;              /* the gallery does its own scrolling (see js/portal.js) */
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--g-ink);
+  font: 18px var(--g-serif);
+  background:
+    radial-gradient(ellipse at 42% 25%, #fff7ef, transparent 58%),
+    linear-gradient(140deg, #f6e5d7, #fcefe7, #f6e4d6),
+    var(--g-bg);
+}
+
+.gallery:focus { outline: none; }
+
+.gallery button { color: inherit; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
+
+.gallery__scene { position: absolute; inset: 0; isolation: isolate; }
+
+/* Each piece is a zero-size anchor at its centre: js/portal.js moves it up and down with the scroll (and
+   turns the shards); whatever is inside is centred on it here. x is % of the screen, width is vw. */
+.gallery__item {
+  position: absolute;
+  left: calc(var(--wx) * 1%);
+  top: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.gallery__enter,
+.gallery__bob { position: absolute; left: 0; top: 0; }
+
+.gallery__img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+
+/* Works: photograph + caption underneath. */
+.gallery__work {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  width: min(calc(var(--ww) * 1vw), calc(var(--ww) * 1.72svh));
+}
+
+.gallery__work-open { display: block; width: 100%; overflow: hidden; }
+.gallery__work-open .gallery__img { width: 100%; transition: scale 0.7s; }
+.gallery__work-open:hover .gallery__img { scale: 1.04; }
+
+.gallery__work figcaption {
+  position: absolute;
+  top: calc(100% + 10px);
+  white-space: pre;
+  font-size: clamp(13px, 1.15vw, 20px);
+}
+
+/* Shards: the pieces of mosaic floating around (blur is set per piece in gallery.json). */
+.gallery__item--shard .gallery__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(calc(var(--ww) * 1vw), calc(var(--ww) * 1.72svh));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Top bar: wordmark, nav, back button, over a soft veil so pieces slide under it. */
+.gallery__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 10svh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3vw;
+  background: linear-gradient(var(--g-bg) 10%, transparent);
+  pointer-events: none;
+}
+
+.gallery__bar > * { pointer-events: auto; }
+
+.gallery__brand {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  font-size: clamp(16px, 1.45vw, 30px);
+  text-transform: uppercase;
+}
+
+.gallery__nav {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  gap: 4vw;
+  transform: translateX(-50%);
+}
+
+.gallery__nav button:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+.gallery__back {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1.5px solid !important;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.gallery__back:hover { background: var(--g-ink); color: var(--g-bg); }
+
+/* "Scroll to explore": near the bottom of the first screen, gone as soon as the visitor scrolls. */
+.gallery__hint {
+  position: absolute;
+  left: 50%;
+  top: 91svh;
+  z-index: 4;
+  height: 8svh;
+  transform: translateX(-50%);
+  text-align: center;
+  font-style: italic;
+}
+
+.gallery a:focus-visible,
+.gallery button:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 4px; }
+
+/* The enlarged view of a work (and the About text). */
+.gallery__box {
+  border: none;
+  background: var(--g-paper);
+  color: var(--g-ink);
+  padding: 40px;
+  text-align: center;
+  max-width: 90vw;
+  font: 18px var(--g-serif);
+}
+
+.gallery__box::backdrop { background: #38201066; backdrop-filter: blur(8px); }
+.gallery__box img { display: block; max-height: 68vh; max-width: 70vw; margin: 0 auto 12px; }
+.gallery__box button { color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+.gallery__box-close { position: absolute; right: 13px; top: -8px; font-size: 26px !important; }
+.gallery__box-close:hover { text-decoration: underline; }
+
+/* Phones (keep the width in sync with TALL_QUERY in js/portal.js) */
+@media (max-width: 750px) {
+  .gallery__item { left: calc(var(--tx) * 1%); }
+  .gallery__work,
+  .gallery__item--shard .gallery__img { width: min(calc(var(--tw) * 1vw), calc(var(--tw) * 1.72svh)); }
+  .gallery__nav { display: none; }
+  .gallery__bar { padding: 0 6vw; background: linear-gradient(var(--g-bg) 40%, transparent); }
+  .gallery__hint { top: auto; bottom: 6%; height: auto; }
+}

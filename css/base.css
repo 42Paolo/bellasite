@@ -10,6 +10,8 @@
   /* TEMPORARY fallback: Gofar / Niveau Grotesk files and web licence are still pending
      (BRAND.md section 4). Put them first in these stacks once they are available. */
   --font-ui: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  /* TEMPORARY serif stand-in for the display font (Gofar is a serif), used by the gallery bar. */
+  --font-display-temp: Georgia, "Times New Roman", serif;
 }
 
 *,

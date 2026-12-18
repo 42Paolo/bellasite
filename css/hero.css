@@ -12,6 +12,12 @@
   transition: background-color 0.35s ease;
 }
 
+/* The camera: a wrapper js/hero.js puts around the stage. The portal zoom (js/portal.js) moves it. */
+.hero__camera {
+  position: absolute;
+  inset: 0;
+}
+
 .hero__stage {
   position: absolute;
   top: 0;
@@ -41,8 +47,17 @@
   -webkit-user-drag: none;
 }
 
-/* Nav tiles: Ceramics / Prints / Projects */
-a.hero__piece { pointer-events: auto; cursor: pointer; }
+/* Nav tiles: Ceramics / Prints / Projects. Clicks and hover are decided by js/hero.js from the shape of
+   each picture (see "Buttons" there), not by the browser, so the pieces take no pointer events themselves. */
+a.hero__piece { pointer-events: none; }
+
+/* Buttons light up under the mouse: lighter, with a soft warm glow, so it is clear they can be clicked. */
+.hero__piece img { transition: filter 0.35s ease; }
+.hero__piece.is-lit img,
+.hero__piece:focus-visible img {
+  filter: brightness(1.14) saturate(1.05) drop-shadow(0 0 22px rgba(255, 247, 232, 0.9));
+}
+.hero.is-button-hover { cursor: pointer; }
 a.hero__piece:focus-visible {
   outline: 3px solid var(--color-green);
   outline-offset: -6px;

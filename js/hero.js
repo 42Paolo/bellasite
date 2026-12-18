@@ -104,7 +104,7 @@ function mulberry32(seed) {
   };
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* Resolves after n animation frames (does not fire while the tab is hidden, by design). */
 const frames = (n) => new Promise((resolve) => {
@@ -131,7 +131,7 @@ async function loadData(base, tries = 3) {
 
 /* Resolves when the image is decoded. If a request fails, tries again a few times, so a single
  * failed download never leaves a hole in the mosaic. */
-async function decodeWithRetry(img, src, tries = 4) {
+export async function decodeWithRetry(img, src, tries = 4) {
   for (let attempt = 0; attempt < tries; attempt++) {
     try {
       await img.decode();
@@ -173,7 +173,7 @@ function buildPiece(p, base) {
   el.append(img);
 
   const kind = role === 'grout' ? 'grout' : (role in TILE_START ? 'tile' : 'shard');
-  return { name, role, kind, p, el, img };
+  return { name, role, kind, p, el, img, button: Boolean(nav) };
 }
 
 function fitStage(hero, stage, width) {
@@ -247,10 +247,64 @@ function buildTimeline(items, size) {
   return tl;
 }
 
+/* ---------- Buttons ----------
+ * The nav tiles (and the door of the portal, see js/portal.js) are "buttons" whose whole picture is the
+ * click area - the clay shape, not only the lettering - and which light up under the mouse.
+ * The pieces overlap and their pictures have transparent corners, so the browser's own hit-testing (which
+ * uses each piece's rectangle) would give the click to the wrong piece. Instead the hero looks at the
+ * transparent / opaque pixels of each button's picture (a small copy drawn on a canvas). If the browser
+ * will not let us read the picture, the button simply uses its rectangle. A button piece may have:
+ *   button   true
+ *   enabled  () => boolean   (optional) can it be used right now?
+ *   activate (event) => void (optional) what a click does; without it the piece's own <a> is followed */
+const MASK_ALPHA = 20;        // 0-255: below this a pixel counts as empty
+
+function buildMask(item) {
+  const { img, p } = item;
+  if (!img.complete || !img.naturalWidth) return undefined;      // not decoded yet: try again later
+  try {
+    const cw = Math.max(1, Math.round(p.w / 2));
+    const ch = Math.max(1, Math.round(p.h / 2));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, cw, ch);
+    const data = ctx.getImageData(0, 0, cw, ch).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > MASK_ALPHA) return { cw, ch, data };
+    return null;              // nothing drawn at all (the browser did not render this picture): use the rectangle
+  } catch (err) {
+    return null;              // the browser refuses to read it: use the rectangle
+  }
+}
+
+function opaqueAt(mask, x, y, w, h) {
+  if (!mask) return true;
+  const mx = Math.min(mask.cw - 1, Math.max(0, Math.floor((x / w) * mask.cw)));
+  const my = Math.min(mask.ch - 1, Math.max(0, Math.floor((y / h) * mask.ch)));
+  const solid = (px, py) => px >= 0 && py >= 0 && px < mask.cw && py < mask.ch && mask.data[(py * mask.cw + px) * 4 + 3] > MASK_ALPHA;
+  // the pixel itself or any next to it: a click right on the edge still counts
+  return solid(mx, my) || solid(mx - 1, my) || solid(mx + 1, my) || solid(mx, my - 1) || solid(mx, my + 1);
+}
+
 /* Public API: initHero(hero) returns { show(variantName), current }.
- * show() cross-fades out the current mosaic and plays the assembly of the requested one. */
+ * show() cross-fades out the current mosaic and plays the assembly of the requested one.
+ *
+ * Events on the hero element (used by js/portal.js, ignored by everything else):
+ *   hero:leave      the current mosaic is about to be replaced
+ *   hero:shown      the new mosaic is in the DOM          detail: { name, items, size, camera }
+ *   (hero.dataset.assembled = 'true' once the assembly has finished and the pieces are at rest) */
 export function initHero(hero, startVariant = DEFAULT_VARIANT) {
   const stage = hero.querySelector('[data-hero-stage]');
+
+  // The "camera": a wrapper around the stage. Anything that moves the whole view (the portal zoom in
+  // js/portal.js) animates this element, so it never fights with the stage's own scale-to-fit.
+  const camera = document.createElement('div');
+  camera.className = 'hero__camera';
+  stage.before(camera);
+  camera.append(stage);
+  const emit = (type, detail) => hero.dispatchEvent(new CustomEvent(type, { detail }));
+
   let size = { ...DEFAULT_SIZE };   // artwork canvas of the variant on screen
   const fit = () => fitStage(hero, stage, size.width);
   fit();
@@ -311,18 +365,25 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
         if (mine !== token) return;
       }
 
+      delete hero.dataset.assembled;
+      setHover(null);
+      emit('hero:leave', { name: currentName });
+      gsap.set(camera, { clearProps: 'all' });           // undo any camera move (portal zoom)
+
       if (currentItems) resetItems(currentItems);
       resetItems(items);
       applyCanvas(variant);
       stage.replaceChildren(...items.map((i) => i.el));
       currentName = name;
       currentItems = items;
+      emit('hero:shown', { name, items, size: variant.size, camera });
 
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduceMotion) {                                // final artwork, no movement
         items.forEach((i) => { i.el.style.willChange = 'auto'; });
         stage.classList.add('is-ready');
         stage.classList.remove('is-switching');
+        hero.dataset.assembled = 'true';
         return;
       }
 
@@ -332,6 +393,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
         demoteCall = gsap.delayedCall(0.4, () => {
           resetItems(items);
           items.forEach((i) => { i.el.style.willChange = 'auto'; });
+          hero.dataset.assembled = 'true';               // at rest: the mosaic can now be interacted with
         });
       });
 
@@ -347,6 +409,53 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
     }
   }
 
+  /* ---------- buttons: hover and click ---------- */
+  let hovered = null;
+  let passing = false;              // true while we hand a click on to a piece's own <a>
+
+  function setHover(item) {
+    if (item === hovered) return;
+    if (hovered) hovered.el.classList.remove('is-lit');
+    hovered = item;
+    if (item) item.el.classList.add('is-lit');
+    hero.classList.toggle('is-button-hover', Boolean(item));
+  }
+
+  /* The topmost enabled button whose picture is solid under the pointer (null if none). */
+  function buttonAt(event) {
+    if (!currentItems || hero.dataset.assembled !== 'true' || hero.classList.contains('is-portal-busy')) return null;
+    const rect = hero.getBoundingClientRect();
+    const scale = rect.width / size.width;
+    const cx = (event.clientX - rect.left) / scale;
+    const cy = (event.clientY - rect.top) / scale;
+    for (let k = currentItems.length - 1; k >= 0; k--) {
+      const item = currentItems[k];
+      if (!item.button || (item.enabled && !item.enabled())) continue;
+      const { x, y, w, h } = item.p;
+      if (cx < x || cy < y || cx > x + w || cy > y + h) continue;
+      if (item.mask === undefined) item.mask = buildMask(item);
+      if (opaqueAt(item.mask, cx - x, cy - y, w, h)) return item;
+    }
+    return null;
+  }
+
+  hero.addEventListener('pointermove', (e) => setHover(e.pointerType === 'touch' ? null : buttonAt(e)));
+  hero.addEventListener('pointerleave', () => setHover(null));
+  hero.addEventListener('click', (e) => {
+    if (passing || e.detail === 0) return;      // our own hand-over, or a keyboard / scripted click: leave it alone
+    const item = buttonAt(e);
+    if (!item) return;
+    e.preventDefault();
+    e.stopPropagation();                         // a piece lying underneath must not take this click
+    if (item.activate) { item.activate(e); return; }
+    passing = true;                              // follow the piece's own link (keeps Cmd/Ctrl-click etc.)
+    item.el.dispatchEvent(new MouseEvent('click', {
+      bubbles: true, cancelable: true, button: e.button,
+      ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,
+    }));
+    passing = false;
+  }, true);
+
   const ready = show(startVariant);
 
   // Warm up the other versions in the background so switching is instant. One at a time: asking
@@ -359,6 +468,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
   return {
     show,
     ready,
+    camera,
     get current() { return currentName; },
   };
 }
