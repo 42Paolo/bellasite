@@ -12,6 +12,16 @@ import { gsap } from './vendor/gsap/index.js';
  * Variants: the same 46 pieces exist in two colour versions ("light" and "dark").
  * Each lives in its own folder with its own coordinate.json. To add a version,
  * drop a new folder in assets/hero/ and register it in VARIANTS below.
+ *
+ * Why it looks smooth (keep these if you tweak the motion):
+ *  - Every piece moves with ONE tween (x, y, rotation, scale) and ONE ease, so the motion is coherent.
+ *  - 'power4.out' has no overshoot: pieces glide in and settle softly, with nothing bouncing.
+ *  - Pieces start slightly LARGER than final (scale > 1) and settle down onto the surface. Starting
+ *    smaller makes the browser rasterise them at low resolution and "snap" sharp at the end.
+ *  - Hidden pieces sit at opacity 0.01, not 0: at exactly 0 the browser skips drawing them, then has to
+ *    draw each piece in the very frame it appears, which causes small hitches.
+ *  - Layers are drawn ahead of time (a few frames) before the animation starts.
+ *  - Heavier (bigger) shards take a little longer, which reads as weight.
  */
 
 export const VARIANTS = {
@@ -26,6 +36,11 @@ const FADE_OUT_MS = 350;      // keep in sync with the opacity transition in css
 
 const GROUT = '00-fughe.png';
 
+const EASE = 'power4.out';    // soft landing, no overshoot
+const HIDDEN = 0.01;          // "invisible" opacity that still keeps the layer drawn (see above)
+
+gsap.config({ force3D: true });   // always animate on the GPU, never switch 2D <-> 3D mid-tween
+
 // Big tiles that carry the text baked into the artwork. They double as navigation.
 // The href targets are placeholders until those sections exist.
 const NAV = {
@@ -36,24 +51,30 @@ const NAV = {
 
 // Where each big tile starts from (px on the stage) and when it begins.
 const TILE_START = {
-  '03-isabellakai.png': { x: 0, y: 28, rotation: 0, scale: 0.95, delay: 0.0 },
-  '01-ceramics.png': { x: -120, y: -48, rotation: -3, scale: 0.96, delay: 0.12 },
-  '02-prints.png': { x: -110, y: 80, rotation: 2.5, scale: 0.96, delay: 0.22 },
-  '04-projects.png': { x: 140, y: 20, rotation: 3, scale: 0.96, delay: 0.3 },
+  '03-isabellakai.png': { x: 0, y: 24, rotation: 0, scale: 1.03, delay: 0.0 },
+  '01-ceramics.png': { x: -110, y: -44, rotation: -2.5, scale: 1.03, delay: 0.1 },
+  '02-prints.png': { x: -100, y: 72, rotation: 2, scale: 1.03, delay: 0.2 },
+  '04-projects.png': { x: 130, y: 18, rotation: 2.5, scale: 1.03, delay: 0.28 },
 };
+const TILE_DURATION = 2.0;    // s
 
 // Tunables for the small coloured shards
 const SHARDS = {
-  firstDelay: 0.35,   // s before the first shard starts
-  spread: 1.15,       // s between the first and the last shard to start
-  durationMin: 1.35,  // s
-  durationVar: 0.4,   // s
-  distMin: 200,       // px the shard travels (along the line from the canvas centre)
-  distVar: 200,
-  tinyBonus: 120,     // extra px for tiny shards so they glide in from farther
-  rotMin: 16,         // deg
-  rotVar: 30,
+  firstDelay: 0.25,      // s before the first shard starts
+  spread: 1.2,           // s between the first and the last shard to start
+  durationBase: 1.9,     // s for the smallest shards
+  durationBySize: 0.5,   // + up to this many s for the biggest ones (heavier = slower)
+  durationJitter: 0.15,  // s of random variation
+  distMin: 180,          // px the shard travels (along the line from the canvas centre)
+  distVar: 180,
+  tinyBonus: 100,        // extra px for tiny shards so they glide in from farther
+  rotMin: 10,            // deg
+  rotVar: 22,
+  liftMin: 1.05,         // start scale (> 1: the piece settles down onto the surface)
+  liftVar: 0.06,
 };
+
+const GROUT_FADE = 1.6;  // s, the grout fades in at the very end and "fuses" the pieces
 
 /* Deterministic pseudo-random numbers: the animation is the same on every visit. */
 function mulberry32(seed) {
@@ -66,6 +87,12 @@ function mulberry32(seed) {
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/* Resolves after n animation frames (does not fire while the tab is hidden, by design). */
+const frames = (n) => new Promise((resolve) => {
+  const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step));
+  requestAnimationFrame(step);
+});
 
 async function loadData(base) {
   const res = await fetch(`${base}coordinate.json`);
@@ -121,53 +148,51 @@ function buildTimeline(items) {
   const grout = items.find((i) => i.kind === 'grout');
   const shards = items
     .filter((i) => i.kind === 'shard')
-    .map((i) => ({ ...i, cx: i.p.x + i.p.w / 2, cy: i.p.y + i.p.h / 2 }))
+    .map((i) => ({ ...i, cx: i.p.x + i.p.w / 2, cy: i.p.y + i.p.h / 2, area: i.p.w * i.p.h }))
     .map((i) => ({ ...i, d: Math.hypot(i.cx - centre.x, i.cy - centre.y) }))
     .sort((a, b) => a.d - b.d);                // centre first, rim last
+  const maxArea = Math.max(...shards.map((s) => s.area));
 
   const tl = gsap.timeline({ paused: true });
 
   /* 1. The big tiles settle first: they are the base of the mosaic. */
   tiles.forEach((t) => {
     const s = TILE_START[t.name];
-    gsap.set(t.el, { x: s.x, y: s.y, rotation: s.rotation, scale: s.scale, opacity: 0 });
-    tl.to(t.el, { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.5, ease: 'power3.out' }, s.delay)
-      .to(t.el, { opacity: 1, duration: 0.7, ease: 'power1.out' }, s.delay);
+    gsap.set(t.el, { x: s.x, y: s.y, rotation: s.rotation, scale: s.scale, opacity: HIDDEN });
+    tl.to(t.el, { x: 0, y: 0, rotation: 0, scale: 1, duration: TILE_DURATION, ease: EASE }, s.delay)
+      .to(t.el, { opacity: 1, duration: 0.9, ease: 'sine.out' }, s.delay);
   });
 
-  /* 2. The coloured shards glide in from outside, rotating, and click into place,
+  /* 2. The coloured shards glide in from outside, turning slowly, and settle into place,
         spreading from the centre towards the rim. */
   shards.forEach((s, idx) => {
     const angle = Math.atan2(s.cy - centre.y, s.cx - centre.x) + (rand() - 0.5) * 0.5;
-    const tiny = s.p.w * s.p.h < 12000 ? SHARDS.tinyBonus : 0;
+    const tiny = s.area < 12000 ? SHARDS.tinyBonus : 0;
     const dist = SHARDS.distMin + rand() * SHARDS.distVar + tiny;
     const spin = (rand() < 0.5 ? -1 : 1) * (SHARDS.rotMin + rand() * SHARDS.rotVar);
-    const duration = SHARDS.durationMin + rand() * SHARDS.durationVar;
+    const lift = SHARDS.liftMin + rand() * SHARDS.liftVar;
+    const duration = SHARDS.durationBase
+      + SHARDS.durationBySize * (s.area / maxArea)
+      + rand() * SHARDS.durationJitter;
     const at = SHARDS.firstDelay + (idx / Math.max(1, shards.length - 1)) * SHARDS.spread + rand() * 0.1;
 
     gsap.set(s.el, {
       x: Math.cos(angle) * dist,
       y: Math.sin(angle) * dist,
       rotation: spin,
-      scale: 0.85 + rand() * 0.1,
-      opacity: 0,
+      scale: lift,
+      opacity: HIDDEN,
     });
 
-    tl.to(s.el, { x: 0, y: 0, scale: 1, duration, ease: 'power3.out' }, at)
-      .to(s.el, { rotation: 0, duration: duration * 0.95, ease: 'back.out(1.1)' }, at)
-      .to(s.el, { opacity: 1, duration: duration * 0.4, ease: 'power1.out' }, at);
+    tl.to(s.el, { x: 0, y: 0, rotation: 0, scale: 1, duration, ease: EASE }, at)
+      .to(s.el, { opacity: 1, duration: Math.min(0.9, duration * 0.45), ease: 'sine.out' }, at);
   });
 
-  /* 3. The grout fades in last and "fuses" the pieces together. */
+  /* 3. The grout fades in over the last stretch and "fuses" the pieces together. */
   if (grout) {
-    gsap.set(grout.el, { opacity: 0 });
-    tl.to(grout.el, { opacity: 1, duration: 1.2, ease: 'power1.inOut' }, Math.max(0, tl.duration() - 1.2));
+    gsap.set(grout.el, { opacity: HIDDEN });
+    tl.to(grout.el, { opacity: 1, duration: GROUT_FADE, ease: 'sine.inOut' }, Math.max(0, tl.duration() - GROUT_FADE));
   }
-
-  tl.eventCallback('onComplete', () => {
-    resetItems(items);
-    items.forEach((i) => { i.el.style.willChange = 'auto'; });   // free the GPU layers
-  });
 
   return tl;
 }
@@ -183,6 +208,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
   let currentName = null;
   let currentItems = null;
   let timeline = null;
+  let demoteCall = null;            // pending "free the GPU layers" call
   let token = 0;                    // lets a newer show() cancel an older one still in progress
 
   function load(name) {
@@ -208,6 +234,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
       if (mine !== token) return;
 
       if (timeline) { timeline.kill(); timeline = null; }
+      if (demoteCall) { demoteCall.kill(); demoteCall = null; }
 
       if (currentItems && stage.classList.contains('is-ready')) {
         stage.classList.add('is-switching');            // fade the old mosaic out
@@ -230,9 +257,21 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
       }
 
       timeline = buildTimeline(items);
+      timeline.eventCallback('onComplete', () => {
+        // Give the last frame a moment, then free the GPU layers (the picture does not change).
+        demoteCall = gsap.delayedCall(0.4, () => {
+          resetItems(items);
+          items.forEach((i) => { i.el.style.willChange = 'auto'; });
+        });
+      });
+
       stage.classList.add('is-ready');
       stage.classList.remove('is-switching');
-      requestAnimationFrame(() => { if (mine === token && timeline) timeline.play(); });
+
+      // Let the browser draw every layer (they are nearly invisible) BEFORE anything moves.
+      await frames(3);
+      if (mine !== token || !timeline) return;
+      timeline.play();
     } catch (err) {
       console.error('[hero]', err);
     }
