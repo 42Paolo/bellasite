@@ -31,6 +31,7 @@ export const VARIANTS = {
   dark: 'assets/hero/dark/',
   cocci2: 'assets/hero/cocci2/',
   cocci4k: 'assets/hero/cocci4k/',
+  scomposto: 'assets/hero/scomposto/',   // big tiles are SVG (vector lettering), shards are WebP
 };
 export const DEFAULT_VARIANT = 'light';
 
