@@ -19,9 +19,11 @@
   height: 941px;
   transform-origin: 0 0;
   visibility: hidden;            /* shown by JS once every piece is decoded */
+  transition: opacity 0.35s ease;   /* keep in sync with FADE_OUT_MS in js/hero.js */
 }
 
 .hero__stage.is-ready { visibility: visible; }
+.hero__stage.is-switching { opacity: 0; }   /* while one colour version swaps for the other */
 
 .hero__piece {
   position: absolute;

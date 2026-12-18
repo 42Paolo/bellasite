@@ -8,6 +8,7 @@
   <meta name="robots" content="noindex, nofollow"> <!-- draft: remove when the site is approved and ready for search engines -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/version-switch.css">
 </head>
 <body>
   <main>
@@ -17,6 +18,14 @@
       <div class="hero__stage" data-hero-stage></div>
     </section>
   </main>
+
+  <!-- PRESENTATION TOOL: slide switch to compare the two mosaic colour versions with the client.
+       Remove this block, css/version-switch.css and js/version-switch.js before launch. -->
+  <div class="version-switch" role="group" aria-label="Mosaic colour version" data-version-switch>
+    <button type="button" class="version-switch__option" data-variant="light" aria-pressed="true">Light</button>
+    <button type="button" class="version-switch__option" data-variant="dark" aria-pressed="false">Dark</button>
+    <span class="version-switch__thumb" aria-hidden="true"></span>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

@@ -1,0 +1,58 @@
+/* PRESENTATION TOOL — slide switch to compare the two colour versions of the hero.
+   Meant for showing the client. Remove it (this file, the markup in index.html and
+   js/version-switch.js) before the site goes live. */
+
+.version-switch {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1.5px solid var(--color-green);
+  border-radius: 999px;
+  background: var(--color-cream);
+  box-shadow: 0 6px 20px rgba(8, 51, 18, 0.18);
+  isolation: isolate;
+}
+
+.version-switch__thumb {
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--color-green);
+  transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.version-switch[data-active="dark"] .version-switch__thumb { transform: translateX(100%); }
+
+.version-switch__option {
+  appearance: none;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-green);
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.version-switch__option[aria-pressed="true"] { color: var(--color-cream); }
+
+.version-switch__option:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .version-switch__thumb,
+  .version-switch__option { transition: none; }
+}

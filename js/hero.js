@@ -2,20 +2,29 @@ import { gsap } from './vendor/gsap/index.js';
 
 /* HERO — the mosaic assembles itself.
  *
- * Data:   assets/hero/coordinate.json  (one entry per PNG: x, y, w, h in px on a 1672 x 941 canvas)
+ * Data:   assets/hero/<variant>/coordinate.json  (one entry per PNG: x, y, w, h in px on a 1672 x 941 canvas)
  * Layers: DOM order = the order of the JSON = the z-order of the final artwork.
  *         The last piece (00-fughe.png) is the grout overlay that sits on top of everything.
  *
  * The final, assembled state is exactly the artwork; the animation only changes
  * where the pieces start from.
+ *
+ * Variants: the same 46 pieces exist in two colour versions ("light" and "dark").
+ * Each lives in its own folder with its own coordinate.json. To add a version,
+ * drop a new folder in assets/hero/ and register it in VARIANTS below.
  */
+
+export const VARIANTS = {
+  light: 'assets/hero/light/',
+  dark: 'assets/hero/dark/',
+};
+export const DEFAULT_VARIANT = 'light';
 
 const DESIGN_W = 1672;
 const DESIGN_H = 941;
-const ASSET_BASE = 'assets/hero/';
+const FADE_OUT_MS = 350;      // keep in sync with the opacity transition in css/hero.css
 
 const GROUT = '00-fughe.png';
-const BRAND_TILE = '03-isabellakai.png';
 
 // Big tiles that carry the text baked into the artwork. They double as navigation.
 // The href targets are placeholders until those sections exist.
@@ -56,13 +65,15 @@ function mulberry32(seed) {
   };
 }
 
-async function loadData() {
-  const res = await fetch(`${ASSET_BASE}coordinate.json`);
-  if (!res.ok) throw new Error(`Cannot load coordinate.json (${res.status})`);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function loadData(base) {
+  const res = await fetch(`${base}coordinate.json`);
+  if (!res.ok) throw new Error(`Cannot load ${base}coordinate.json (${res.status})`);
   return res.json();
 }
 
-function buildPiece(p) {
+function buildPiece(p, base) {
   const name = p.file.split('/').pop();
   const nav = NAV[name];
 
@@ -81,7 +92,7 @@ function buildPiece(p) {
   }
 
   const img = new Image();
-  img.src = `${ASSET_BASE}${p.file}`;
+  img.src = `${base}${p.file}`;
   img.alt = '';
   img.decoding = 'async';
   img.draggable = false;
@@ -93,6 +104,13 @@ function buildPiece(p) {
 
 function fitStage(hero, stage) {
   stage.style.transform = `scale(${hero.clientWidth / DESIGN_W})`;
+}
+
+function resetItems(items) {
+  items.forEach((i) => {
+    gsap.set(i.el, { clearProps: 'transform,opacity' });
+    i.el.style.willChange = '';
+  });
 }
 
 function buildTimeline(items) {
@@ -147,39 +165,87 @@ function buildTimeline(items) {
   }
 
   tl.eventCallback('onComplete', () => {
-    items.forEach((i) => {
-      gsap.set(i.el, { clearProps: 'transform,opacity' });
-      i.el.style.willChange = 'auto';             // free the GPU layers once everything is in place
-    });
+    resetItems(items);
+    items.forEach((i) => { i.el.style.willChange = 'auto'; });   // free the GPU layers
   });
 
   return tl;
 }
 
-export async function initHero(hero) {
+/* Public API: initHero(hero) returns { show(variantName), current }.
+ * show() cross-fades out the current mosaic and plays the assembly of the requested one. */
+export function initHero(hero, startVariant = DEFAULT_VARIANT) {
   const stage = hero.querySelector('[data-hero-stage]');
   fitStage(hero, stage);
   new ResizeObserver(() => fitStage(hero, stage)).observe(hero);
 
-  try {
-    const data = await loadData();
-    const items = data.pieces.map(buildPiece);
-    items.forEach((i) => stage.append(i.el));
+  const cache = new Map();          // variant name -> Promise<items[]> (decoded <img>s, built once)
+  let currentName = null;
+  let currentItems = null;
+  let timeline = null;
+  let token = 0;                    // lets a newer show() cancel an older one still in progress
 
-    // Wait until every PNG is decoded so the animation never stutters on loading.
-    await Promise.all(items.map((i) => i.img.decode().catch(() => {})));
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      stage.classList.add('is-ready');            // final artwork, no movement
-      items.forEach((i) => { i.el.style.willChange = 'auto'; });
-      return;
+  function load(name) {
+    if (!cache.has(name)) {
+      cache.set(name, (async () => {
+        const base = VARIANTS[name];
+        const data = await loadData(base);
+        const items = data.pieces.map((p) => buildPiece(p, base));
+        // Wait until every PNG is decoded so the animation never stutters on loading.
+        await Promise.all(items.map((i) => i.img.decode().catch(() => {})));
+        return items;
+      })());
     }
-
-    const tl = buildTimeline(items);
-    stage.classList.add('is-ready');
-    requestAnimationFrame(() => tl.play());
-  } catch (err) {
-    console.error('[hero]', err);
+    return cache.get(name);
   }
+
+  async function show(name) {
+    if (!(name in VARIANTS)) name = DEFAULT_VARIANT;
+    const mine = ++token;
+
+    try {
+      const items = await load(name);
+      if (mine !== token) return;
+
+      if (timeline) { timeline.kill(); timeline = null; }
+
+      if (currentItems && stage.classList.contains('is-ready')) {
+        stage.classList.add('is-switching');            // fade the old mosaic out
+        await wait(FADE_OUT_MS);
+        if (mine !== token) return;
+      }
+
+      if (currentItems) resetItems(currentItems);
+      resetItems(items);
+      stage.replaceChildren(...items.map((i) => i.el));
+      currentName = name;
+      currentItems = items;
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) {                                // final artwork, no movement
+        items.forEach((i) => { i.el.style.willChange = 'auto'; });
+        stage.classList.add('is-ready');
+        stage.classList.remove('is-switching');
+        return;
+      }
+
+      timeline = buildTimeline(items);
+      stage.classList.add('is-ready');
+      stage.classList.remove('is-switching');
+      requestAnimationFrame(() => { if (mine === token && timeline) timeline.play(); });
+    } catch (err) {
+      console.error('[hero]', err);
+    }
+  }
+
+  const ready = show(startVariant).then(() => {
+    // Warm up the other versions in the background so switching is instant.
+    setTimeout(() => Object.keys(VARIANTS).forEach((n) => load(n).catch(() => {})), 1200);
+  });
+
+  return {
+    show,
+    ready,
+    get current() { return currentName; },
+  };
 }
