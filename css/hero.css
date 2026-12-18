@@ -8,7 +8,8 @@
   width: 100%;
   aspect-ratio: 1672 / 941;
   overflow: hidden;
-  background: var(--color-cream);
+  background: var(--color-cream);   /* a variant can override it (coordinate.json "background") */
+  transition: background-color 0.35s ease;
 }
 
 .hero__stage {

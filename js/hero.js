@@ -27,14 +27,27 @@ import { gsap } from './vendor/gsap/index.js';
 export const VARIANTS = {
   light: 'assets/hero/light/',
   dark: 'assets/hero/dark/',
+  cocci2: 'assets/hero/cocci2/',
 };
 export const DEFAULT_VARIANT = 'light';
 
-const DESIGN_W = 1672;
-const DESIGN_H = 941;
+/* coordinate.json of each variant: { width, height, background?, pieces: [{ file, x, y, w, h }] }
+ * - width / height: size in px of the artwork canvas (every x, y, w, h is in these px)
+ * - background: optional colour behind the pieces (what shows through the gaps)
+ * Pieces are recognised by name: *ceramics*, *prints*, *projects*, *isabellakai* are the four big
+ * tiles, *fughe* is a grout overlay, everything else is a small shard. */
+const DEFAULT_SIZE = { width: 1672, height: 941 };
 const FADE_OUT_MS = 350;      // keep in sync with the opacity transition in css/hero.css
 
-const GROUT = '00-fughe.png';
+function roleOf(name) {
+  const n = name.toLowerCase();
+  if (n.includes('fughe')) return 'grout';
+  if (n.includes('ceramics')) return 'ceramics';
+  if (n.includes('prints')) return 'prints';
+  if (n.includes('projects')) return 'projects';
+  if (n.includes('isabellakai')) return 'brand';
+  return 'shard';
+}
 
 const EASE = 'power4.out';    // soft landing, no overshoot
 const HIDDEN = 0.01;          // "invisible" opacity that still keeps the layer drawn (see above)
@@ -44,17 +57,17 @@ gsap.config({ force3D: true });   // always animate on the GPU, never switch 2D 
 // Big tiles that carry the text baked into the artwork. They double as navigation.
 // The href targets are placeholders until those sections exist.
 const NAV = {
-  '01-ceramics.png': { href: '#ceramics', label: 'Ceramics' },
-  '02-prints.png': { href: '#prints', label: 'Prints' },
-  '04-projects.png': { href: '#projects', label: 'Projects' },
+  ceramics: { href: '#ceramics', label: 'Ceramics' },
+  prints: { href: '#prints', label: 'Prints' },
+  projects: { href: '#projects', label: 'Projects' },
 };
 
 // Where each big tile starts from (px on the stage) and when it begins.
 const TILE_START = {
-  '03-isabellakai.png': { x: 0, y: 24, rotation: 0, scale: 1.03, delay: 0.0 },
-  '01-ceramics.png': { x: -110, y: -44, rotation: -2.5, scale: 1.03, delay: 0.1 },
-  '02-prints.png': { x: -100, y: 72, rotation: 2, scale: 1.03, delay: 0.2 },
-  '04-projects.png': { x: 130, y: 18, rotation: 2.5, scale: 1.03, delay: 0.28 },
+  brand: { x: 0, y: 24, rotation: 0, scale: 1.03, delay: 0.0 },
+  ceramics: { x: -110, y: -44, rotation: -2.5, scale: 1.03, delay: 0.1 },
+  prints: { x: -100, y: 72, rotation: 2, scale: 1.03, delay: 0.2 },
+  projects: { x: 130, y: 18, rotation: 2.5, scale: 1.03, delay: 0.28 },
 };
 const TILE_DURATION = 2.0;    // s
 
@@ -102,10 +115,11 @@ async function loadData(base) {
 
 function buildPiece(p, base) {
   const name = p.file.split('/').pop();
-  const nav = NAV[name];
+  const role = roleOf(name);
+  const nav = NAV[role];
 
   const el = document.createElement(nav ? 'a' : 'div');
-  el.className = 'hero__piece' + (name === GROUT ? ' hero__piece--grout' : '');
+  el.className = 'hero__piece' + (role === 'grout' ? ' hero__piece--grout' : '');
   el.style.left = `${p.x}px`;
   el.style.top = `${p.y}px`;
   el.style.width = `${p.w}px`;
@@ -125,12 +139,12 @@ function buildPiece(p, base) {
   img.draggable = false;
   el.append(img);
 
-  const kind = name === GROUT ? 'grout' : (name in TILE_START ? 'tile' : 'shard');
-  return { name, kind, p, el, img };
+  const kind = role === 'grout' ? 'grout' : (role in TILE_START ? 'tile' : 'shard');
+  return { name, role, kind, p, el, img };
 }
 
-function fitStage(hero, stage) {
-  stage.style.transform = `scale(${hero.clientWidth / DESIGN_W})`;
+function fitStage(hero, stage, width) {
+  stage.style.transform = `scale(${hero.clientWidth / width})`;
 }
 
 function resetItems(items) {
@@ -140,9 +154,9 @@ function resetItems(items) {
   });
 }
 
-function buildTimeline(items) {
+function buildTimeline(items, size) {
   const rand = mulberry32(20241218);
-  const centre = { x: DESIGN_W / 2, y: DESIGN_H / 2 };
+  const centre = { x: size.width / 2, y: size.height / 2 };
 
   const tiles = items.filter((i) => i.kind === 'tile');
   const grout = items.find((i) => i.kind === 'grout');
@@ -157,7 +171,7 @@ function buildTimeline(items) {
 
   /* 1. The big tiles settle first: they are the base of the mosaic. */
   tiles.forEach((t) => {
-    const s = TILE_START[t.name];
+    const s = TILE_START[t.role];
     gsap.set(t.el, { x: s.x, y: s.y, rotation: s.rotation, scale: s.scale, opacity: HIDDEN });
     tl.to(t.el, { x: 0, y: 0, rotation: 0, scale: 1, duration: TILE_DURATION, ease: EASE }, s.delay)
       .to(t.el, { opacity: 1, duration: 0.9, ease: 'sine.out' }, s.delay);
@@ -201,10 +215,22 @@ function buildTimeline(items) {
  * show() cross-fades out the current mosaic and plays the assembly of the requested one. */
 export function initHero(hero, startVariant = DEFAULT_VARIANT) {
   const stage = hero.querySelector('[data-hero-stage]');
-  fitStage(hero, stage);
-  new ResizeObserver(() => fitStage(hero, stage)).observe(hero);
+  let size = { ...DEFAULT_SIZE };   // artwork canvas of the variant on screen
+  const fit = () => fitStage(hero, stage, size.width);
+  fit();
+  new ResizeObserver(fit).observe(hero);
 
-  const cache = new Map();          // variant name -> Promise<items[]> (decoded <img>s, built once)
+  /* Size the section and the stage to the variant's canvas, and set its background colour. */
+  function applyCanvas(variant) {
+    size = variant.size;
+    hero.style.aspectRatio = `${size.width} / ${size.height}`;
+    hero.style.backgroundColor = variant.background || '';   // '' = default cream from the CSS
+    stage.style.width = `${size.width}px`;
+    stage.style.height = `${size.height}px`;
+    fit();
+  }
+
+  const cache = new Map();          // variant name -> Promise<{ items, size, background }> (built once)
   let currentName = null;
   let currentItems = null;
   let timeline = null;
@@ -219,7 +245,11 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
         const items = data.pieces.map((p) => buildPiece(p, base));
         // Wait until every PNG is decoded so the animation never stutters on loading.
         await Promise.all(items.map((i) => i.img.decode().catch(() => {})));
-        return items;
+        return {
+          items,
+          size: { width: data.width || DEFAULT_SIZE.width, height: data.height || DEFAULT_SIZE.height },
+          background: data.background || '',
+        };
       })());
     }
     return cache.get(name);
@@ -230,7 +260,8 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
     const mine = ++token;
 
     try {
-      const items = await load(name);
+      const variant = await load(name);
+      const items = variant.items;
       if (mine !== token) return;
 
       if (timeline) { timeline.kill(); timeline = null; }
@@ -244,6 +275,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
 
       if (currentItems) resetItems(currentItems);
       resetItems(items);
+      applyCanvas(variant);
       stage.replaceChildren(...items.map((i) => i.el));
       currentName = name;
       currentItems = items;
@@ -256,7 +288,7 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
         return;
       }
 
-      timeline = buildTimeline(items);
+      timeline = buildTimeline(items, variant.size);
       timeline.eventCallback('onComplete', () => {
         // Give the last frame a moment, then free the GPU layers (the picture does not change).
         demoteCall = gsap.delayedCall(0.4, () => {
