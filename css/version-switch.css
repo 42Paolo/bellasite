@@ -40,8 +40,19 @@
   font: 600 11px/1 var(--font-ui);
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   transition: color 0.3s ease;
+}
+
+/* Phones: tighter, so all the options stay on one line inside the screen. */
+@media (max-width: 520px) {
+  .version-switch { right: 10px; bottom: 10px; }
+  .version-switch__option { padding: 9px 8px; font-size: 10px; letter-spacing: 0.1em; }
+}
+
+@media (max-width: 360px) {
+  .version-switch__option { padding: 9px 5px; font-size: 9px; letter-spacing: 0.06em; }
 }
 
 .version-switch__option[aria-pressed="true"] { color: var(--color-cream); }

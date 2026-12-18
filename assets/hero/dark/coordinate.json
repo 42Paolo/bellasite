@@ -3,322 +3,322 @@
   "height": 941,
   "pieces": [
     {
-      "file": "png/01-ceramics.png",
+      "file": "img/01-ceramics.webp",
       "x": 1,
       "y": 31,
       "w": 567,
       "h": 477
     },
     {
-      "file": "png/02-prints.png",
+      "file": "img/02-prints.webp",
       "x": 9,
       "y": 475,
       "w": 553,
       "h": 439
     },
     {
-      "file": "png/03-isabellakai.png",
+      "file": "img/03-isabellakai.webp",
       "x": 534,
       "y": 88,
       "w": 598,
       "h": 712
     },
     {
-      "file": "png/04-projects.png",
+      "file": "img/04-projects.webp",
       "x": 1140,
       "y": 314,
       "w": 447,
       "h": 310
     },
     {
-      "file": "png/05-rosso.png",
+      "file": "img/05-rosso.webp",
       "x": 0,
       "y": 0,
       "w": 77,
       "h": 214
     },
     {
-      "file": "png/06-giallo.png",
+      "file": "img/06-giallo.webp",
       "x": 56,
       "y": 0,
       "w": 221,
       "h": 131
     },
     {
-      "file": "png/07-ambra.png",
+      "file": "img/07-ambra.webp",
       "x": 274,
       "y": 0,
       "w": 48,
       "h": 31
     },
     {
-      "file": "png/08-rubino.png",
+      "file": "img/08-rubino.webp",
       "x": 326,
       "y": 0,
       "w": 268,
       "h": 161
     },
     {
-      "file": "png/09-avorio.png",
+      "file": "img/09-avorio.webp",
       "x": 578,
       "y": 0,
       "w": 151,
       "h": 137
     },
     {
-      "file": "png/10-miele.png",
+      "file": "img/10-miele.webp",
       "x": 672,
       "y": 0,
       "w": 187,
       "h": 91
     },
     {
-      "file": "png/11-oliva.png",
+      "file": "img/11-oliva.webp",
       "x": 839,
       "y": 0,
       "w": 206,
       "h": 184
     },
     {
-      "file": "png/12-blu.png",
+      "file": "img/12-blu.webp",
       "x": 989,
       "y": 0,
       "w": 401,
       "h": 276
     },
     {
-      "file": "png/13-arancio.png",
+      "file": "img/13-arancio.webp",
       "x": 1369,
       "y": 0,
       "w": 167,
       "h": 110
     },
     {
-      "file": "png/14-crema.png",
+      "file": "img/14-crema.webp",
       "x": 1569,
       "y": 0,
       "w": 103,
       "h": 44
     },
     {
-      "file": "png/15-verde.png",
+      "file": "img/15-verde.webp",
       "x": 1621,
       "y": 19,
       "w": 51,
       "h": 115
     },
     {
-      "file": "png/16-figura.png",
+      "file": "img/16-figura.webp",
       "x": 1297,
       "y": 18,
       "w": 374,
       "h": 381
     },
     {
-      "file": "png/17-ruggine.png",
+      "file": "img/17-ruggine.webp",
       "x": 563,
       "y": 101,
       "w": 65,
       "h": 160
     },
     {
-      "file": "png/18-bicolore.png",
+      "file": "img/18-bicolore.webp",
       "x": 1071,
       "y": 208,
       "w": 242,
       "h": 187
     },
     {
-      "file": "png/19-foglia.png",
+      "file": "img/19-foglia.webp",
       "x": 1325,
       "y": 325,
       "w": 139,
       "h": 71
     },
     {
-      "file": "png/20-avorio.png",
+      "file": "img/20-avorio.webp",
       "x": 1647,
       "y": 229,
       "w": 25,
       "h": 109
     },
     {
-      "file": "png/21-arancio.png",
+      "file": "img/21-arancio.webp",
       "x": 1584,
       "y": 294,
       "w": 88,
       "h": 187
     },
     {
-      "file": "png/22-onda.png",
+      "file": "img/22-onda.webp",
       "x": 0,
       "y": 276,
       "w": 99,
       "h": 308
     },
     {
-      "file": "png/23-muschio.png",
+      "file": "img/23-muschio.webp",
       "x": 405,
       "y": 373,
       "w": 136,
       "h": 179
     },
     {
-      "file": "png/24-salvia.png",
+      "file": "img/24-salvia.webp",
       "x": 1097,
       "y": 408,
       "w": 64,
       "h": 139
     },
     {
-      "file": "png/25-fiore.png",
+      "file": "img/25-fiore.webp",
       "x": 1548,
       "y": 454,
       "w": 124,
       "h": 147
     },
     {
-      "file": "png/26-rosso.png",
+      "file": "img/26-rosso.webp",
       "x": 0,
       "y": 504,
       "w": 122,
       "h": 147
     },
     {
-      "file": "png/27-fiore.png",
+      "file": "img/27-fiore.webp",
       "x": 1077,
       "y": 555,
       "w": 132,
       "h": 107
     },
     {
-      "file": "png/28-corallo.png",
+      "file": "img/28-corallo.webp",
       "x": 1198,
       "y": 570,
       "w": 112,
       "h": 93
     },
     {
-      "file": "png/29-sole.png",
+      "file": "img/29-sole.webp",
       "x": 1001,
       "y": 605,
       "w": 137,
       "h": 118
     },
     {
-      "file": "png/30-ramo.png",
+      "file": "img/30-ramo.webp",
       "x": 1259,
       "y": 538,
       "w": 396,
       "h": 343
     },
     {
-      "file": "png/31-pesca.png",
+      "file": "img/31-pesca.webp",
       "x": 1592,
       "y": 618,
       "w": 80,
       "h": 150
     },
     {
-      "file": "png/32-onda.png",
+      "file": "img/32-onda.webp",
       "x": 1280,
       "y": 755,
       "w": 392,
       "h": 186
     },
     {
-      "file": "png/33-rosso.png",
+      "file": "img/33-rosso.webp",
       "x": 1245,
       "y": 872,
       "w": 78,
       "h": 69
     },
     {
-      "file": "png/34-verde.png",
+      "file": "img/34-verde.webp",
       "x": 1085,
       "y": 833,
       "w": 161,
       "h": 108
     },
     {
-      "file": "png/35-avorio.png",
+      "file": "img/35-avorio.webp",
       "x": 1030,
       "y": 669,
       "w": 236,
       "h": 208
     },
     {
-      "file": "png/36-margherita.png",
+      "file": "img/36-margherita.webp",
       "x": 556,
       "y": 730,
       "w": 542,
       "h": 211
     },
     {
-      "file": "png/37-fiori.png",
+      "file": "img/37-fiori.webp",
       "x": 487,
       "y": 709,
       "w": 268,
       "h": 232
     },
     {
-      "file": "png/38-giallo.png",
+      "file": "img/38-giallo.webp",
       "x": 390,
       "y": 718,
       "w": 165,
       "h": 221
     },
     {
-      "file": "png/39-terra.png",
+      "file": "img/39-terra.webp",
       "x": 199,
       "y": 843,
       "w": 271,
       "h": 98
     },
     {
-      "file": "png/40-sabbia.png",
+      "file": "img/40-sabbia.webp",
       "x": 0,
       "y": 860,
       "w": 197,
       "h": 81
     },
     {
-      "file": "png/41-rosso.png",
+      "file": "img/41-rosso.webp",
       "x": 0,
       "y": 696,
       "w": 54,
       "h": 202
     },
     {
-      "file": "png/42-sasso.png",
+      "file": "img/42-sasso.webp",
       "x": 1237,
       "y": 668,
       "w": 44,
       "h": 34
     },
     {
-      "file": "png/43-sasso.png",
+      "file": "img/43-sasso.webp",
       "x": 1199,
       "y": 655,
       "w": 36,
       "h": 27
     },
     {
-      "file": "png/44-ambra.png",
+      "file": "img/44-ambra.webp",
       "x": 565,
       "y": 672,
       "w": 26,
       "h": 39
     },
     {
-      "file": "png/45-ambra.png",
+      "file": "img/45-ambra.webp",
       "x": 1589,
       "y": 436,
       "w": 22,
       "h": 17
     },
     {
-      "file": "png/00-fughe.png",
+      "file": "img/00-fughe.webp",
       "x": 0,
       "y": 0,
       "w": 1672,

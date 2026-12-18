@@ -4,483 +4,483 @@
   "background": "#75421e",
   "pieces": [
     {
-      "file": "png/Isabellakai.png",
+      "file": "img/Isabellakai.webp",
       "x": 642,
       "y": 115,
       "w": 632,
       "h": 744
     },
     {
-      "file": "png/Ceramics.png",
+      "file": "img/Ceramics.webp",
       "x": 79,
       "y": 51,
       "w": 591,
       "h": 505
     },
     {
-      "file": "png/Prints.png",
+      "file": "img/Prints.webp",
       "x": 94,
       "y": 524,
       "w": 584,
       "h": 463
     },
     {
-      "file": "png/Projects.png",
+      "file": "img/Projects.webp",
       "x": 1284,
       "y": 354,
       "w": 471,
       "h": 328
     },
     {
-      "file": "png/01.png",
+      "file": "img/01.webp",
       "x": 0,
       "y": 0,
       "w": 149,
       "h": 246
     },
     {
-      "file": "png/02.png",
+      "file": "img/02.webp",
       "x": 131,
       "y": 0,
       "w": 224,
       "h": 157
     },
     {
-      "file": "png/03.png",
+      "file": "img/03.webp",
       "x": 365,
       "y": 14,
       "w": 45,
       "h": 39
     },
     {
-      "file": "png/04.png",
+      "file": "img/04.webp",
       "x": 416,
       "y": 0,
       "w": 280,
       "h": 195
     },
     {
-      "file": "png/05.png",
+      "file": "img/05.webp",
       "x": 680,
       "y": 2,
       "w": 165,
       "h": 165
     },
     {
-      "file": "png/06.png",
+      "file": "img/06.webp",
       "x": 760,
       "y": 0,
       "w": 88,
       "h": 42
     },
     {
-      "file": "png/07.png",
+      "file": "img/07.webp",
       "x": 819,
       "y": 0,
       "w": 164,
       "h": 119
     },
     {
-      "file": "png/08.png",
+      "file": "img/08.webp",
       "x": 959,
       "y": 0,
       "w": 64,
       "h": 80
     },
     {
-      "file": "png/09.png",
+      "file": "img/09.webp",
       "x": 967,
       "y": 0,
       "w": 214,
       "h": 218
     },
     {
-      "file": "png/10.png",
+      "file": "img/10.webp",
       "x": 1117,
       "y": 0,
       "w": 432,
       "h": 318
     },
     {
-      "file": "png/11.png",
+      "file": "img/11.webp",
       "x": 1524,
       "y": 0,
       "w": 170,
       "h": 139
     },
     {
-      "file": "png/12.png",
+      "file": "img/12.webp",
       "x": 1661,
       "y": 0,
       "w": 74,
       "h": 43
     },
     {
-      "file": "png/13.png",
+      "file": "img/13.webp",
       "x": 1743,
       "y": 0,
       "w": 155,
       "h": 67
     },
     {
-      "file": "png/14.png",
+      "file": "img/14.webp",
       "x": 1791,
       "y": 13,
       "w": 127,
       "h": 153
     },
     {
-      "file": "png/15.png",
+      "file": "img/15.webp",
       "x": 1882,
       "y": 51,
       "w": 38,
       "h": 113
     },
     {
-      "file": "png/16.png",
+      "file": "img/16.webp",
       "x": 1451,
       "y": 47,
       "w": 393,
       "h": 396
     },
     {
-      "file": "png/17.png",
+      "file": "img/17.webp",
       "x": 1835,
       "y": 171,
       "w": 43,
       "h": 42
     },
     {
-      "file": "png/18.png",
+      "file": "img/18.webp",
       "x": 1856,
       "y": 173,
       "w": 64,
       "h": 153
     },
     {
-      "file": "png/19.png",
+      "file": "img/19.webp",
       "x": 1822,
       "y": 270,
       "w": 98,
       "h": 147
     },
     {
-      "file": "png/20.png",
+      "file": "img/20.webp",
       "x": 1757,
       "y": 336,
       "w": 163,
       "h": 217
     },
     {
-      "file": "png/21.png",
+      "file": "img/21.webp",
       "x": 1482,
       "y": 365,
       "w": 143,
       "h": 76
     },
     {
-      "file": "png/22.png",
+      "file": "img/22.webp",
       "x": 1211,
       "y": 248,
       "w": 254,
       "h": 188
     },
     {
-      "file": "png/23.png",
+      "file": "img/23.webp",
       "x": 662,
       "y": 129,
       "w": 76,
       "h": 178
     },
     {
-      "file": "png/24.png",
+      "file": "img/24.webp",
       "x": 0,
       "y": 247,
       "w": 69,
       "h": 76
     },
     {
-      "file": "png/25.png",
+      "file": "img/25.webp",
       "x": 0,
       "y": 319,
       "w": 180,
       "h": 310
     },
     {
-      "file": "png/26.png",
+      "file": "img/26.webp",
       "x": 0,
       "y": 614,
       "w": 64,
       "h": 129
     },
     {
-      "file": "png/27.png",
+      "file": "img/27.webp",
       "x": 62,
       "y": 557,
       "w": 145,
       "h": 150
     },
     {
-      "file": "png/28.png",
+      "file": "img/28.webp",
       "x": 48,
       "y": 704,
       "w": 40,
       "h": 36
     },
     {
-      "file": "png/29.png",
+      "file": "img/29.webp",
       "x": 510,
       "y": 415,
       "w": 141,
       "h": 187
     },
     {
-      "file": "png/30.png",
+      "file": "img/30.webp",
       "x": 1235,
       "y": 453,
       "w": 73,
       "h": 150
     },
     {
-      "file": "png/31.png",
+      "file": "img/31.webp",
       "x": 1219,
       "y": 606,
       "w": 131,
       "h": 113
     },
     {
-      "file": "png/32.png",
+      "file": "img/32.webp",
       "x": 1338,
       "y": 622,
       "w": 121,
       "h": 98
     },
     {
-      "file": "png/33.png",
+      "file": "img/33.webp",
       "x": 1719,
       "y": 504,
       "w": 188,
       "h": 162
     },
     {
-      "file": "png/34.png",
+      "file": "img/34.webp",
       "x": 1417,
       "y": 593,
       "w": 415,
       "h": 343
     },
     {
-      "file": "png/35.png",
+      "file": "img/35.webp",
       "x": 1768,
       "y": 669,
       "w": 152,
       "h": 169
     },
     {
-      "file": "png/36.png",
+      "file": "img/36.webp",
       "x": 1449,
       "y": 814,
       "w": 471,
       "h": 266
     },
     {
-      "file": "png/37.png",
+      "file": "img/37.webp",
       "x": 1402,
       "y": 935,
       "w": 87,
       "h": 112
     },
     {
-      "file": "png/38.png",
+      "file": "img/38.webp",
       "x": 1232,
       "y": 893,
       "w": 169,
       "h": 187
     },
     {
-      "file": "png/39.png",
+      "file": "img/39.webp",
       "x": 1171,
       "y": 727,
       "w": 244,
       "h": 225
     },
     {
-      "file": "png/40.png",
+      "file": "img/40.webp",
       "x": 1137,
       "y": 662,
       "w": 141,
       "h": 121
     },
     {
-      "file": "png/41.png",
+      "file": "img/41.webp",
       "x": 1384,
       "y": 722,
       "w": 50,
       "h": 40
     },
     {
-      "file": "png/42.png",
+      "file": "img/42.webp",
       "x": 1348,
       "y": 709,
       "w": 30,
       "h": 32
     },
     {
-      "file": "png/43.png",
+      "file": "img/43.webp",
       "x": 710,
       "y": 794,
       "w": 524,
       "h": 286
     },
     {
-      "file": "png/44.png",
+      "file": "img/44.webp",
       "x": 593,
       "y": 767,
       "w": 280,
       "h": 273
     },
     {
-      "file": "png/45.png",
+      "file": "img/45.webp",
       "x": 496,
       "y": 780,
       "w": 177,
       "h": 230
     },
     {
-      "file": "png/46.png",
+      "file": "img/46.webp",
       "x": 301,
       "y": 906,
       "w": 289,
       "h": 174
     },
     {
-      "file": "png/47.png",
+      "file": "img/47.webp",
       "x": 71,
       "y": 920,
       "w": 219,
       "h": 155
     },
     {
-      "file": "png/48.png",
+      "file": "img/48.webp",
       "x": 0,
       "y": 736,
       "w": 144,
       "h": 264
     },
     {
-      "file": "png/49.png",
+      "file": "img/49.webp",
       "x": 0,
       "y": 1010,
       "w": 58,
       "h": 70
     },
     {
-      "file": "png/50.png",
+      "file": "img/50.webp",
       "x": 51,
       "y": 1045,
       "w": 93,
       "h": 35
     },
     {
-      "file": "png/51.png",
+      "file": "img/51.webp",
       "x": 199,
       "y": 1065,
       "w": 51,
       "h": 15
     },
     {
-      "file": "png/52.png",
+      "file": "img/52.webp",
       "x": 250,
       "y": 1042,
       "w": 60,
       "h": 38
     },
     {
-      "file": "png/53.png",
+      "file": "img/53.webp",
       "x": 589,
       "y": 1022,
       "w": 180,
       "h": 58
     },
     {
-      "file": "png/54.png",
+      "file": "img/54.webp",
       "x": 1267,
       "y": 1036,
       "w": 221,
       "h": 44
     },
     {
-      "file": "png/55.png",
+      "file": "img/55.webp",
       "x": 1761,
       "y": 1042,
       "w": 153,
       "h": 38
     },
     {
-      "file": "png/56.png",
+      "file": "img/56.webp",
       "x": 625,
       "y": 387,
       "w": 27,
       "h": 31
     },
     {
-      "file": "png/57.png",
+      "file": "img/57.webp",
       "x": 640,
       "y": 364,
       "w": 26,
       "h": 27
     },
     {
-      "file": "png/58.png",
+      "file": "img/58.webp",
       "x": 677,
       "y": 741,
       "w": 28,
       "h": 30
     },
     {
-      "file": "png/59.png",
+      "file": "img/59.webp",
       "x": 1542,
       "y": 137,
       "w": 31,
       "h": 29
     },
     {
-      "file": "png/60.png",
+      "file": "img/60.webp",
       "x": 1757,
       "y": 484,
       "w": 25,
       "h": 21
     },
     {
-      "file": "png/61.png",
+      "file": "img/61.webp",
       "x": 1898,
       "y": 624,
       "w": 22,
       "h": 47
     },
     {
-      "file": "png/62.png",
+      "file": "img/62.webp",
       "x": 1911,
       "y": 402,
       "w": 9,
       "h": 51
     },
     {
-      "file": "png/63.png",
+      "file": "img/63.webp",
       "x": 311,
       "y": 1071,
       "w": 24,
       "h": 9
     },
     {
-      "file": "png/64.png",
+      "file": "img/64.webp",
       "x": 368,
       "y": 0,
       "w": 48,
       "h": 5
     },
     {
-      "file": "png/65.png",
+      "file": "img/65.webp",
       "x": 51,
       "y": 255,
       "w": 22,

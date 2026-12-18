@@ -49,5 +49,5 @@ a.hero__piece:focus-visible {
   border-radius: 40px;
 }
 
-/* Grout overlay (00-fughe.png) sits on top of everything */
+/* Grout overlay (the "fughe" image) sits on top of everything */
 .hero__piece--grout { pointer-events: none; }

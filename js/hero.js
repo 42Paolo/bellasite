@@ -2,9 +2,11 @@ import { gsap } from './vendor/gsap/index.js';
 
 /* HERO — the mosaic assembles itself.
  *
- * Data:   assets/hero/<variant>/coordinate.json  (one entry per PNG: x, y, w, h in px on a 1672 x 941 canvas)
+ * Data:   assets/hero/<variant>/coordinate.json  (one entry per image in img/: x, y, w, h in px on the
+ *         variant's own canvas, e.g. 1672 x 941 or 3840 x 2160). The images are lossless-alpha WebP
+ *         (quality 95): ~85% lighter than PNG, visually identical.
  * Layers: DOM order = the order of the JSON = the z-order of the final artwork.
- *         The last piece (00-fughe.png) is the grout overlay that sits on top of everything.
+ *         The last piece (the "fughe" grout overlay) sits on top of everything.
  *
  * The final, assembled state is exactly the artwork; the animation only changes
  * where the pieces start from.
@@ -28,6 +30,7 @@ export const VARIANTS = {
   light: 'assets/hero/light/',
   dark: 'assets/hero/dark/',
   cocci2: 'assets/hero/cocci2/',
+  cocci4k: 'assets/hero/cocci4k/',
 };
 export const DEFAULT_VARIANT = 'light';
 
@@ -107,10 +110,38 @@ const frames = (n) => new Promise((resolve) => {
   requestAnimationFrame(step);
 });
 
-async function loadData(base) {
-  const res = await fetch(`${base}coordinate.json`);
-  if (!res.ok) throw new Error(`Cannot load ${base}coordinate.json (${res.status})`);
-  return res.json();
+/* Network hiccups happen (a host under load can answer 503 for a moment), so loading
+ * tries again a few times before giving up. */
+async function loadData(base, tries = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      const res = await fetch(`${base}coordinate.json`);
+      if (res.ok) return await res.json();
+      lastError = new Error(`Cannot load ${base}coordinate.json (${res.status})`);
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < tries - 1) await wait(300 * (attempt + 1));
+  }
+  throw lastError;
+}
+
+/* Resolves when the image is decoded. If a request fails, tries again a few times, so a single
+ * failed download never leaves a hole in the mosaic. */
+async function decodeWithRetry(img, src, tries = 4) {
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      await img.decode();
+      return true;
+    } catch (err) {
+      if (attempt === tries - 1) break;
+      await wait(300 * (attempt + 1));
+      img.src = `${src}${src.includes('?') ? '&' : '?'}retry=${attempt + 1}`;   // new URL = new request
+    }
+  }
+  console.warn('[hero] image could not be loaded:', src);
+  return false;
 }
 
 function buildPiece(p, base) {
@@ -157,6 +188,9 @@ function resetItems(items) {
 function buildTimeline(items, size) {
   const rand = mulberry32(20241218);
   const centre = { x: size.width / 2, y: size.height / 2 };
+  // The distances below were tuned on a 1672 px wide canvas. A bigger canvas (e.g. 4K) is shown
+  // scaled down, so everything is scaled up by the same factor: the motion looks the same on screen.
+  const k = size.width / DEFAULT_SIZE.width;
 
   const tiles = items.filter((i) => i.kind === 'tile');
   const grout = items.find((i) => i.kind === 'grout');
@@ -172,7 +206,7 @@ function buildTimeline(items, size) {
   /* 1. The big tiles settle first: they are the base of the mosaic. */
   tiles.forEach((t) => {
     const s = TILE_START[t.role];
-    gsap.set(t.el, { x: s.x, y: s.y, rotation: s.rotation, scale: s.scale, opacity: HIDDEN });
+    gsap.set(t.el, { x: s.x * k, y: s.y * k, rotation: s.rotation, scale: s.scale, opacity: HIDDEN });
     tl.to(t.el, { x: 0, y: 0, rotation: 0, scale: 1, duration: TILE_DURATION, ease: EASE }, s.delay)
       .to(t.el, { opacity: 1, duration: 0.9, ease: 'sine.out' }, s.delay);
   });
@@ -181,8 +215,8 @@ function buildTimeline(items, size) {
         spreading from the centre towards the rim. */
   shards.forEach((s, idx) => {
     const angle = Math.atan2(s.cy - centre.y, s.cx - centre.x) + (rand() - 0.5) * 0.5;
-    const tiny = s.area < 12000 ? SHARDS.tinyBonus : 0;
-    const dist = SHARDS.distMin + rand() * SHARDS.distVar + tiny;
+    const tiny = s.area < 12000 * k * k ? SHARDS.tinyBonus : 0;
+    const dist = (SHARDS.distMin + rand() * SHARDS.distVar + tiny) * k;
     const spin = (rand() < 0.5 ? -1 : 1) * (SHARDS.rotMin + rand() * SHARDS.rotVar);
     const lift = SHARDS.liftMin + rand() * SHARDS.liftVar;
     const duration = SHARDS.durationBase
@@ -239,18 +273,20 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
 
   function load(name) {
     if (!cache.has(name)) {
-      cache.set(name, (async () => {
+      const loading = (async () => {
         const base = VARIANTS[name];
         const data = await loadData(base);
         const items = data.pieces.map((p) => buildPiece(p, base));
         // Wait until every PNG is decoded so the animation never stutters on loading.
-        await Promise.all(items.map((i) => i.img.decode().catch(() => {})));
+        await Promise.all(items.map((i) => decodeWithRetry(i.img, i.img.getAttribute('src'))));
         return {
           items,
           size: { width: data.width || DEFAULT_SIZE.width, height: data.height || DEFAULT_SIZE.height },
           background: data.background || '',
         };
-      })());
+      })();
+      loading.catch(() => cache.delete(name));     // a failed load is not remembered: the next click tries again
+      cache.set(name, loading);
     }
     return cache.get(name);
   }
@@ -309,9 +345,13 @@ export function initHero(hero, startVariant = DEFAULT_VARIANT) {
     }
   }
 
-  const ready = show(startVariant).then(() => {
-    // Warm up the other versions in the background so switching is instant.
-    setTimeout(() => Object.keys(VARIANTS).forEach((n) => load(n).catch(() => {})), 1200);
+  const ready = show(startVariant);
+
+  // Warm up the other versions in the background so switching is instant. One at a time: asking
+  // for 160+ files at once can make the host answer 503 to some of them.
+  ready.then(async () => {
+    await wait(1200);
+    for (const n of Object.keys(VARIANTS)) await load(n).catch(() => {});
   });
 
   return {
