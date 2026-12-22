@@ -1,19 +1,25 @@
 import { gsap } from './vendor/gsap/index.js';
 import { wait, decodeWithRetry } from './hero.js';
 import { createDetail } from './detail.js';
+import { fetchJson, loadProjects, ceramicsGallery, relatedOf, PROJECTS_DIR } from './catalog.js';
 
 /* PORTAL ZOOM — only on the "Scomposto" mosaic.
  *
- * The central tile is a door:
+ * Every button of the mosaic is a door: the central tile (ISABELLAKAI), Ceramics, Prints and Projects.
  *   1. hover  -> the tile lights up slightly (CSS: .hero__piece.is-lit, see css/portal.css)
  *   2. click  -> the tile vanishes and a deep white space shows where it was
  *   3. the camera moves towards that opening and passes through the mosaic
- *   4. the gallery appears: the photographs come out of the depth into their own spaces
- *   5. the gallery scrolls for ever (wheel, drag or arrow keys): works with captions and shards of the
+ *   4. what is behind appears: the photographs come out of the depth into their own spaces
+ *   5. a gallery scrolls for ever (wheel, drag or arrow keys): works with captions and shards of the
  *      mosaic float at different depths (nearer = faster, blurrier, turning), as in the reference page the
  *      client chose. When the last piece has gone by, the first comes round again.
+ * The same opening for every door; what is behind it changes:
+ *   - ISABELLAKAI and Ceramics: the Ceramics gallery (the 53 projects, assets/projects/projects.json; their
+ *     places are worked out by js/catalog.js, bigger = more complex);
+ *   - Prints: the Prints gallery (assets/gallery/gallery.json: for now the 9 sample works);
+ *   - Projects: the Projects page (js/projects.js), which registers itself here.
  *
- * What is shown (photos, shards, where they sit, how far apart) lives in assets/gallery/gallery.json,
+ * What is shown (photos, shards, where they sit, how far apart) lives in the JSON files above,
  * so it can be changed without touching this file.
  *
  * How it hooks in: js/hero.js fires 'hero:shown' / 'hero:leave' on the hero element and sets
@@ -21,18 +27,42 @@ import { createDetail } from './detail.js';
  */
 
 const PORTAL_VARIANT = 'scomposto';
-const DOOR_ROLE = 'brand';                       // the central tile (svg/Isabellakai.svg)
-const DOOR_LABEL = 'Enter the gallery';
+const BRAND_LABEL = 'Enter the gallery';        // the central tile (svg/Isabellakai.svg)
 
 const GALLERY_DATA = 'assets/gallery/gallery.json';
 const GALLERY_DIR = 'assets/gallery/';
 
+// What each door opens. 'section' = a gallery; 'page' = a page registered by another file (registerPage).
+const DOORS = {
+  brand: { section: 'ceramics', label: BRAND_LABEL },
+  ceramics: { section: 'ceramics' },
+  prints: { section: 'prints' },
+  projects: { page: 'projects' },
+};
+
+// The galleries. `data` gives the same format as assets/gallery/gallery.json; `dir` is where its works' pictures are.
+const SECTIONS = {
+  ceramics: {
+    dir: PROJECTS_DIR,
+    detailPreload: 3,                             // (53 projects: only the first detail pages are fetched in advance)
+    async load() {
+      const [projects, base] = await Promise.all([loadProjects(), fetchJson(GALLERY_DATA)]);
+      return ceramicsGallery(projects, base.shards);       // the shards of the mosaic float here too, for now
+    },
+  },
+  prints: {
+    dir: GALLERY_DIR,
+    detailPreload: Infinity,
+    load: () => fetchJson(GALLERY_DATA),          // TO DECIDE (client): the pieces that float in Prints; for now the same as Ceramics
+  },
+};
+
 const ABOUT_TEXT = 'Handmade ceramics and botanical prints.';     // placeholder, like the nav links
-// The nav of the gallery: what each button does. 'work' = scroll to that work (its number in gallery.json).
+// The nav of the gallery: what each button does.
 const NAV = [
-  { label: 'Ceramics', top: true },
-  { label: 'Prints', work: 3 },
-  { label: 'Projects', work: 5 },
+  { label: 'Ceramics', section: 'ceramics' },
+  { label: 'Prints', section: 'prints' },
+  { label: 'Projects', page: 'projects' },
   { label: 'About', about: true },
 ];
 
@@ -73,94 +103,107 @@ const frames = (n) => new Promise((resolve) => {
   requestAnimationFrame(step);
 });
 
-async function fetchJson(url, tries = 3) {
-  let lastError;
-  for (let attempt = 0; attempt < tries; attempt++) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return await res.json();
-      lastError = new Error(`Cannot load ${url} (${res.status})`);
-    } catch (err) {
-      lastError = err;
-    }
-    if (attempt < tries - 1) await wait(300 * (attempt + 1));
-  }
-  throw lastError;
-}
-
 export function initPortal(hero, heroApi) {
   const root = document.documentElement;
   const main = hero.closest('main');
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let door = null;            // { item, el, depth, mask, size } while the portal's mosaic is on screen
-  let state = 'idle';         // idle | opening | open | closing
+  let doors = [];             // the mosaic's buttons while the portal's mosaic is on screen
+  let active = null;          // the door that was used to get in
+  let state = 'idle';         // idle | opening | open | switching | closing
   let timeline = null;
-  let galleryPromise = null;
-  let gallery = null;         // the built gallery, once ready
+  const galleries = {};       // section name -> promise of its built gallery
+  let gallery = null;         // the gallery on screen (null on a page)
+  let page = null;            // the page on screen (Projects), when a door opened a page
+  const pages = {};           // pages registered by other files (see registerPage)
+  let overlay = 0;            // > 0 while a page lies on top of the open gallery (Projects, from the gallery's nav)
 
-  /* ---------- the door ---------- */
+  /* ---------- the doors ---------- */
 
   function enable({ items, size, camera }) {
     disable();
-    const item = items.find((i) => i.role === DOOR_ROLE);
-    if (!item) return;
+    items.forEach((item) => {
+      const spec = DOORS[item.role];
+      if (!spec) return;
+      const el = item.el;
+      el.classList.add('is-door');
+      if (spec.label) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', spec.label);
+        el.removeAttribute('aria-hidden');
+      }
 
-    const el = item.el;
-    el.classList.add('is-door');
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-label', DOOR_LABEL);
-    el.removeAttribute('aria-hidden');
+      // The deep white space: same shape as the tile (its own picture is the mask), placed just under it.
+      const depth = document.createElement('div');
+      depth.className = 'hero__depth';
+      depth.style.left = `${item.p.x}px`;
+      depth.style.top = `${item.p.y}px`;
+      depth.style.width = `${item.p.w}px`;
+      depth.style.height = `${item.p.h}px`;
+      const mask = `url("${item.img.currentSrc || item.img.src}")`;
+      depth.style.webkitMaskImage = mask;
+      depth.style.maskImage = mask;
+      el.before(depth);
 
-    // The deep white space: same shape as the tile (its own picture is the mask), placed just under it.
-    const depth = document.createElement('div');
-    depth.className = 'hero__depth';
-    depth.style.left = `${item.p.x}px`;
-    depth.style.top = `${item.p.y}px`;
-    depth.style.width = `${item.p.w}px`;
-    depth.style.height = `${item.p.h}px`;
-    const mask = `url("${item.img.currentSrc || item.img.src}")`;
-    depth.style.webkitMaskImage = mask;
-    depth.style.maskImage = mask;
-    el.before(depth);
+      const d = { item, el, depth, camera, size, spec };
+      doors.push(d);
 
-    door = { item, el, depth, camera, size };
+      // Every door is a button (hover light, click area = its whole picture): js/hero.js does the
+      // hit-testing, and calls these.
+      item.button = true;
+      item.enabled = ready;
+      item.activate = () => open(d);
+    });
 
-    // The door is a button like the nav tiles (hover light, click area = its whole picture): js/hero.js
-    // does the hit-testing, and calls these.
-    item.button = true;
-    item.enabled = ready;
-    item.activate = () => open();
-
-    // Start loading the gallery in the background, once the mosaic has settled.
-    wait(2500).then(() => door && door.el === el && ensureGallery().catch(() => {}));
+    // Start loading the main gallery in the background, once the mosaic has settled; then the other one.
+    const first = doors[0];
+    if (first) {
+      wait(2500).then(async () => {
+        if (!doors.length || doors[0] !== first) return;
+        await ensureGallery('ceramics').catch(() => {});
+        await wait(800);
+        if (doors.length) ensureGallery('prints').catch(() => {});
+      });
+    }
   }
 
   function disable() {
-    if (!door) return;
-    const { item, el, depth } = door;
-    item.button = false;
-    delete item.enabled;
-    delete item.activate;
-    depth.remove();
-    el.classList.remove('is-door', 'is-lit');
-    el.removeAttribute('role');
-    el.removeAttribute('tabindex');
-    el.removeAttribute('aria-label');
-    el.setAttribute('aria-hidden', 'true');
-    door = null;
+    doors.forEach(({ item, el, depth, spec }) => {
+      item.button = false;
+      delete item.enabled;
+      delete item.activate;
+      depth.remove();
+      el.classList.remove('is-door', 'is-lit');
+      if (spec.label) {
+        el.removeAttribute('role');
+        el.removeAttribute('tabindex');
+        el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden', 'true');
+      }
+    });
+    doors = [];
   }
 
-  const ready = () => door && state === 'idle' && hero.dataset.assembled === 'true';
+  const ready = () => doors.length > 0 && state === 'idle' && hero.dataset.assembled === 'true';
+  const doorOf = (el) => doors.find((d) => d.el === el || d.el.contains(el));
 
+  // From the keyboard (Enter / Space on the focused tile; a link's Enter arrives as a click with no position).
   hero.addEventListener('keydown', (e) => {
-    if (door && e.target === door.el && (e.key === 'Enter' || e.key === ' ') && ready()) {
+    const d = doorOf(e.target);
+    if (d && d.spec.label && (e.key === 'Enter' || e.key === ' ') && ready()) {
       e.preventDefault();
-      open();
+      open(d);
     }
   });
-  // The door lights up for keyboard users too (see :focus-visible in css/portal.css).
+  hero.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    const d = doorOf(e.target);
+    if (!d || d.spec.label) return;
+    e.preventDefault();
+    if (ready()) open(d);
+  }, true);
+  // The doors light up for keyboard users too (see :focus-visible in css/portal.css).
 
   hero.addEventListener('hero:shown', (e) => {
     if (e.detail.name === PORTAL_VARIANT) enable(e.detail);
@@ -172,17 +215,17 @@ export function initPortal(hero, heroApi) {
     if (state !== 'idle') abortToIdle();  // the visitor picked another version while inside the gallery
   });
 
-  /* ---------- the gallery ---------- */
+  /* ---------- the galleries ---------- */
 
-  function ensureGallery() {
-    if (!galleryPromise) {
-      galleryPromise = buildGallery().then((g) => (gallery = g));
-      galleryPromise.catch((err) => {
-        galleryPromise = null;            // not remembered: the next click tries again
-        console.warn('[portal] gallery could not be loaded:', err);
+  function ensureGallery(key) {
+    if (!galleries[key]) {
+      galleries[key] = buildGallery(key);
+      galleries[key].catch((err) => {
+        delete galleries[key];            // not remembered: the next click tries again
+        console.warn(`[portal] gallery "${key}" could not be loaded:`, err);
       });
     }
-    return galleryPromise;
+    return galleries[key];
   }
 
   /* item (a zero-size anchor at the item's centre; the scroll moves it up and down, and turns shards)
@@ -223,21 +266,22 @@ export function initPortal(hero, heroApi) {
     return img;
   }
 
-  async function buildGallery() {
-    const data = await fetchJson(GALLERY_DATA);
+  async function buildGallery(key) {
+    const section = SECTIONS[key];
+    const data = await section.load();
 
     const el = document.createElement('div');
     el.className = 'gallery';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Gallery');
+    el.setAttribute('aria-label', key === 'prints' ? 'Prints' : 'Ceramics');
     el.tabIndex = -1;
     el.innerHTML = `
       <div class="gallery__scene"></div>
       <header class="gallery__bar">
         <a class="gallery__brand" href="#top" data-gallery-back>Isabellakai</a>
         <nav class="gallery__nav" aria-label="Gallery">
-          ${NAV.map((n, i) => `<button type="button" data-nav="${i}">${n.label}</button>`).join('')}
+          ${NAV.map((n, i) => `<button type="button" data-nav="${i}"${n.section === key ? ' aria-current="page"' : ''}>${n.label}</button>`).join('')}
         </nav>
         <button class="gallery__back" type="button" aria-label="Back to the mosaic"><span aria-hidden="true">&times;</span></button>
       </header>
@@ -263,7 +307,7 @@ export function initPortal(hero, heroApi) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'gallery__work-open';
-      const img = makeImage(`${GALLERY_DIR}${w.file}`, w.title);
+      const img = makeImage(`${section.dir}${w.file}`, w.title);
       if (w.crop) {
         btn.classList.add('is-cropped');
         btn.style.aspectRatio = String(w.crop.ratio);
@@ -282,7 +326,11 @@ export function initPortal(hero, heroApi) {
 
     // Shards: the nearer (higher depth), the faster, the more they turn, and in front of the works.
     const shards = data.shards.map((s) => {
-      const spec = { depth: s.depth, wide: { x: s.x, y: s.y, w: s.w }, tall: { x: s.x < 50 ? 8 : 92, y: s.y * 1.68, w: s.w * 1.3 } };
+      const spec = {
+        depth: s.depth,
+        wide: { x: s.x, y: s.y, w: s.w },
+        tall: s.tall ? { x: s.tall[0], y: s.tall[1], w: s.tall[2] } : { x: s.x < 50 ? 8 : 92, y: s.y * 1.68, w: s.w * 1.3 },
+      };
       const img = makeImage(`${GALLERY_DIR}${s.file}`, '');
       img.setAttribute('aria-hidden', 'true');
       img.style.filter = `blur(${s.blur || 0}px)`;
@@ -303,17 +351,18 @@ export function initPortal(hero, heroApi) {
     }));
     back.addEventListener('click', close);
 
-    const g = { el, scene, bar, back, hint, box, boxBody, data, works, shards, items, floats: [], loop: 0, hintShown: false };
+    const g = { key, el, scene, bar, back, hint, box, boxBody, data, works, shards, items, floats: [], loop: 0, hintShown: false };
     g.detail = createDetail({
-      dir: GALLERY_DIR,
+      dir: section.dir,
       works: data.works,
+      related: key === 'ceramics' ? relatedOf(data.works.length) : undefined,
       nav: DETAIL_NAV,
       icon: DETAIL_ICON,
       reduceMotion,
       tileOf: (i) => works[i].el.querySelector('.gallery__work-open'),
       bringIntoView: (i) => bringIntoView(g, i),
       onShow: () => { g.el.inert = true; g.floats.forEach((f) => f.pause()); },
-      onHide: () => { g.el.inert = false; g.floats.forEach((f) => f.resume()); },
+      onHide: () => { g.el.inert = false; g.floats.forEach((f) => f.resume()); g.el.focus({ preventScroll: true }); },
       onNavigate: (entry) => { if (entry.about) openBox(g, { about: true }); else goTo(g, entry.top ? null : entry.work); },
     });
     document.body.append(g.detail.el);
@@ -321,13 +370,15 @@ export function initPortal(hero, heroApi) {
     el.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
       const n = NAV[b.dataset.nav];
       if (n.about) openBox(g, { about: true });
-      else goTo(g, n.top ? null : n.work);
+      else if (n.page) openPageOver(n.page);
+      else if (n.section !== g.key) switchSection(n.section);
+      else goTo(g, null);
     }));
     hint.addEventListener('click', () => goTo(g, layoutKey() === 'tall' ? null : 3));
 
     // Every picture decoded before the gallery can ever open, so nothing pops in.
     await Promise.all(items.map((i) => decodeWithRetry(i.img, i.img.getAttribute('src'))));
-    g.detail.preload();
+    g.detail.preload(section.detailPreload);
     return g;
   }
 
@@ -372,7 +423,7 @@ export function initPortal(hero, heroApi) {
   function attachScrollInput(g) {
     g.el.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (state !== 'open' || g.box.open) return;
+      if (state !== 'open' || overlay || g.box.open) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       push(g, e.deltaY * unit);
     }, { passive: false });
@@ -381,7 +432,7 @@ export function initPortal(hero, heroApi) {
     // only starts after a few pixels, so a plain click on a work still opens it.
     let drag = null;
     g.el.addEventListener('pointerdown', (e) => {
-      if (state !== 'open' || g.box.open || e.target.closest('.gallery__bar, .gallery__hint')) return;
+      if (state !== 'open' || overlay || g.box.open || e.target.closest('.gallery__bar, .gallery__hint')) return;
       drag = { id: e.pointerId, startY: e.clientY, y: e.clientY, t: performance.now(), v: 0, active: false };
     });
     g.el.addEventListener('pointermove', (e) => {
@@ -416,7 +467,7 @@ export function initPortal(hero, heroApi) {
   }
 
   document.addEventListener('keydown', (e) => {
-    if (state !== 'open' || !gallery || gallery.box.open || gallery.detail.isOpen) return;     // (Esc closes the enlarged view / the detail page first)
+    if (state !== 'open' || overlay || !gallery || gallery.box.open || gallery.detail.isOpen) return;     // (Esc closes the enlarged view / the detail page first)
     if (e.key === 'Escape') { close(); return; }
     const page = window.innerHeight * 0.8;
     let step;
@@ -566,42 +617,71 @@ export function initPortal(hero, heroApi) {
     g.floats.length = 0;
   }
 
+  /* The works (and shards) that are on screen come out of the depth, centre first, edges last. */
+  function playItems(g, tl, at) {
+    const intro = g.items.filter((i) => i.intro);
+    [...intro].sort((a, b) => a.dist - b.dist).forEach((i, n) => {
+      tl.to(i.enter, {
+        x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, filter: 'blur(0px)',
+        duration: OPEN.itemDur + rand(-0.15, 0.2),
+        ease: 'power3.out',
+        onComplete: () => { gsap.set(i.enter, { clearProps: 'filter' }); startFloat(g, i); },
+      }, at + n * OPEN.itemStagger);
+    });
+    return intro.length;
+  }
+
   /* ---------- open / close ---------- */
 
-  async function open() {
-    if (state !== 'idle' || !door) return;
+  const targetEl = () => (page ? page.el : gallery.el);
+
+  async function open(d) {
+    if (state !== 'idle' || !doors.includes(d)) return;
     state = 'opening';
+    active = d;
     hero.classList.add('is-portal-busy');
 
-    let g;
+    let g = null;
+    let pg = null;
     try {
-      g = await ensureGallery();
+      if (d.spec.page) {
+        pg = pages[d.spec.page];
+        if (!pg) throw new Error(`page "${d.spec.page}" is not registered`);
+        await pg.load();
+      } else {
+        g = await ensureGallery(d.spec.section);
+      }
     } catch (err) {
-      state = 'idle';                     // the gallery could not load: stay on the mosaic, nothing vanishes
+      state = 'idle';                     // it could not load: stay on the mosaic, nothing vanishes
+      active = null;
       hero.classList.remove('is-portal-busy');
+      console.warn('[portal]', err);
       return;
     }
-    if (state !== 'opening' || !door) return;   // the visitor switched version meanwhile
+    if (state !== 'opening' || !doors.includes(d)) return;   // the visitor switched version meanwhile
 
-    const { item, el, depth, camera, size } = door;
+    const { item, el, depth, camera, size } = d;
     main.inert = true;
     root.classList.add('is-gallery-open');
-    prepareGallery(g);
+    if (g) { gallery = g; page = null; prepareGallery(g); } else { page = pg; gallery = null; pg.prepare(); }
     await frames(3);                      // let the browser draw every layer BEFORE anything moves
-    if (state !== 'opening' || !door) { stopEngine(); return; }
+    if (state !== 'opening' || !doors.includes(d)) { stopEngine(); return; }
 
     const W = hero.clientWidth;
     const H = hero.clientHeight;
     const fit = W / size.width;
     const cx = (item.p.x + item.p.w / 2) * fit;
     const cy = (item.p.y + item.p.h / 2) * fit;
-    const intro = g.items.filter((i) => i.intro);
 
     if (reduceMotion()) {                 // no travel: a simple cross-fade
-      gsap.set(g.items.map((i) => i.enter), { clearProps: 'transform,opacity,filter' });
-      gsap.set(g.bar, { opacity: 1 });
-      timeline = gsap.to(g.el, {
-        opacity: 1, duration: 0.4, onComplete: () => finishOpen(g),
+      if (g) {
+        gsap.set(g.items.map((i) => i.enter), { clearProps: 'transform,opacity,filter' });
+        gsap.set(g.bar, { opacity: 1 });
+      } else {
+        pg.playIn(gsap.timeline(), 0, true);
+      }
+      timeline = gsap.to(targetEl(), {
+        opacity: 1, duration: 0.4, onComplete: () => finishOpen(),
       });
       return;
     }
@@ -615,85 +695,145 @@ export function initPortal(hero, heroApi) {
     gsap.set(camera, { transformOrigin: `${cx}px ${cy}px`, willChange: 'transform' });
     gsap.set(depth, { visibility: 'visible' });
 
-    timeline = gsap.timeline({ onComplete: () => g.items.forEach((i) => gsap.set(i.enter, { clearProps: 'filter,willChange' })) });
+    timeline = gsap.timeline({ onComplete: () => g && g.items.forEach((i) => gsap.set(i.enter, { clearProps: 'filter,willChange' })) });
 
     // 1. the tile vanishes, the deep space is there behind it
     timeline.to(el, { opacity: 0, scale: 0.93, duration: OPEN.doorOut, ease: 'power2.in' }, 0);
     // 2. the camera travels through the opening
     timeline.to(camera, { scale: zoom, x: W / 2 - cx, y: H / 2 - cy, duration: OPEN.zoom, ease: 'power3.inOut' }, OPEN.zoomAt);
-    // 3. the gallery takes over the screen
-    timeline.to(g.el, { opacity: 1, duration: OPEN.galleryFade, ease: 'sine.inOut' }, OPEN.galleryAt);
-    timeline.call(() => { if (state === 'opening') finishOpen(g); }, null, OPEN.galleryAt + OPEN.galleryFade);
-    // 4. the works on screen come out of the depth, centre first, edges last
-    [...intro].sort((a, b) => a.dist - b.dist).forEach((i, n) => {
-      timeline.to(i.enter, {
-        x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, filter: 'blur(0px)',
-        duration: OPEN.itemDur + rand(-0.15, 0.2),
-        ease: 'power3.out',
-        onComplete: () => { gsap.set(i.enter, { clearProps: 'filter' }); startFloat(g, i); },
-      }, OPEN.itemsAt + n * OPEN.itemStagger);
-    });
-    timeline.to(g.bar, { opacity: 1, duration: 0.8, ease: 'sine.out' }, OPEN.barAt);
-    timeline.to(g.hint, { opacity: 1, duration: 1, ease: 'sine.out' }, OPEN.itemsAt + intro.length * OPEN.itemStagger + 0.6);
+    // 3. what is behind takes over the screen
+    timeline.to(targetEl(), { opacity: 1, duration: OPEN.galleryFade, ease: 'sine.inOut' }, OPEN.galleryAt);
+    timeline.call(() => { if (state === 'opening') finishOpen(); }, null, OPEN.galleryAt + OPEN.galleryFade);
+    if (g) {
+      // 4. the works on screen come out of the depth
+      const n = playItems(g, timeline, OPEN.itemsAt);
+      timeline.to(g.bar, { opacity: 1, duration: 0.8, ease: 'sine.out' }, OPEN.barAt);
+      timeline.to(g.hint, { opacity: 1, duration: 1, ease: 'sine.out' }, OPEN.itemsAt + n * OPEN.itemStagger + 0.6);
+    } else {
+      pg.playIn(timeline, OPEN.itemsAt);
+    }
   }
 
-  function finishOpen(g) {
+  function finishOpen() {
     state = 'open';
     hero.classList.remove('is-portal-busy');
+    if (active) active.camera.style.visibility = 'hidden';      // fully covered now: no need to keep drawing it
+    if (page) { page.opened(); return; }
+    const g = gallery;
     g.el.style.pointerEvents = 'auto';
-    door.camera.style.visibility = 'hidden';      // fully covered now: no need to keep drawing it
     g.items.filter((i) => !i.intro).forEach((i) => startFloat(g, i));
     g.el.focus({ preventScroll: true });          // focus enters the gallery (no ring); Tab goes on to its links
   }
 
+  /* Another gallery (Ceramics <-> Prints) from the gallery's own nav: this one fades out, the other's works come out of the depth. */
+  async function switchSection(key) {
+    if (state !== 'open' || overlay || !gallery || gallery.key === key) return;
+    state = 'switching';
+    let to;
+    try { to = await ensureGallery(key); } catch (err) { state = 'open'; return; }
+    const from = gallery;
+    if (from.box.open) from.box.close();
+    from.detail.reset();
+    stopFloats(from);
+    from.el.style.pointerEvents = 'none';
+    engine.target = engine.scroll;
+    await gsap.to(from.el, { opacity: 0, duration: reduceMotion() ? 0.2 : 0.55, ease: 'sine.inOut' });
+    gsap.set(from.el, { visibility: 'hidden' });
+    stopEngine();
+    gsap.set(from.items.map((i) => i.enter), { clearProps: 'transform,opacity,filter' });
+
+    gallery = to;
+    prepareGallery(to);
+    await frames(3);
+    if (state !== 'switching') return;
+    const tl = gsap.timeline({ onComplete: () => { state = 'open'; finishSwitch(to); } });
+    timeline = tl;
+    tl.to(to.el, { opacity: 1, duration: 0.5, ease: 'sine.inOut' }, 0);
+    if (reduceMotion()) {
+      gsap.set(to.items.map((i) => i.enter), { clearProps: 'transform,opacity,filter' });
+      gsap.set(to.bar, { opacity: 1 });
+    } else {
+      const n = playItems(to, tl, 0.2);
+      tl.to(to.bar, { opacity: 1, duration: 0.6, ease: 'sine.out' }, 0.2);
+      tl.to(to.hint, { opacity: 1, duration: 1, ease: 'sine.out' }, 0.2 + n * OPEN.itemStagger + 0.4);
+    }
+  }
+
+  function finishSwitch(g) {
+    timeline = null;
+    g.el.style.pointerEvents = 'auto';
+    g.items.filter((i) => !i.intro).forEach((i) => startFloat(g, i));
+    g.el.focus({ preventScroll: true });
+  }
+
+  /* A page (Projects) laid over the open gallery, from the gallery's nav: it has its own fade (see js/projects.js). */
+  function openPageOver(name) {
+    const pg = pages[name];
+    if (!pg || state !== 'open' || overlay || !gallery) return;
+    pg.openOver();
+  }
+
   async function close() {
-    if (state !== 'open') return;
+    if (state !== 'open' || overlay) return;
     state = 'closing';
     const g = gallery;
     if (timeline) { timeline.kill(); timeline = null; }
-    stopFloats(g);
-    g.el.style.pointerEvents = 'none';
-    engine.target = engine.scroll;                // freeze the scroll where it is
-
-    // What is on screen sinks back into the depth; the rest just fades with the gallery.
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    g.items.forEach((i) => {
-      gsap.set(i.enter, { clearProps: 'transform,opacity,filter' });
-      gsap.set(i.bob, { clearProps: 'transform' });
-      const r = i.el.getBoundingClientRect();
-      i.dx = vw / 2 - r.left;
-      i.dy = vh / 2 - r.top;
-      i.onScreen = r.top > -0.15 * vh && r.top < 1.15 * vh && r.left > -0.15 * vw && r.left < 1.15 * vw;
-    });
-    const leaving = g.items.filter((i) => i.onScreen);
-    gsap.set(g.items.filter((i) => !i.onScreen).map((i) => i.el), { opacity: 0 });
-
     const out = gsap.timeline();
-    out.to([g.bar, g.hint], { opacity: 0, duration: 0.3 }, 0);
-    if (!reduceMotion()) {            // (with reduced motion the gallery just fades, below)
-      out.to(leaving.map((i) => i.enter), {
-        x: (n) => leaving[n].dx, y: (n) => leaving[n].dy, scale: 0.12, opacity: HIDDEN,
-        filter: 'blur(14px)', duration: CLOSE.itemsDur, ease: 'power2.in',
-        stagger: { each: CLOSE.itemStagger, from: 'edges' },
-      }, 0);
-    }
-    await out;
-    stopEngine();
 
-    // the mosaic puts itself together again behind the gallery (this also undoes the camera zoom) ...
+    if (page) {                                   // a page: its contents leave with it, then the mosaic comes back
+      page.closeStart();
+      await frames(1);
+    } else {
+      stopFloats(g);
+      g.el.style.pointerEvents = 'none';
+      engine.target = engine.scroll;              // freeze the scroll where it is
+
+      // What is on screen sinks back into the depth; the rest just fades with the gallery.
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      g.items.forEach((i) => {
+        gsap.set(i.enter, { clearProps: 'transform,opacity,filter' });
+        gsap.set(i.bob, { clearProps: 'transform' });
+        const r = i.el.getBoundingClientRect();
+        i.dx = vw / 2 - r.left;
+        i.dy = vh / 2 - r.top;
+        i.onScreen = r.top > -0.15 * vh && r.top < 1.15 * vh && r.left > -0.15 * vw && r.left < 1.15 * vw;
+      });
+      const leaving = g.items.filter((i) => i.onScreen);
+      gsap.set(g.items.filter((i) => !i.onScreen).map((i) => i.el), { opacity: 0 });
+
+      out.to([g.bar, g.hint], { opacity: 0, duration: 0.3 }, 0);
+      if (!reduceMotion()) {            // (with reduced motion the gallery just fades, below)
+        out.to(leaving.map((i) => i.enter), {
+          x: (n) => leaving[n].dx, y: (n) => leaving[n].dy, scale: 0.12, opacity: HIDDEN,
+          filter: 'blur(14px)', duration: CLOSE.itemsDur, ease: 'power2.in',
+          stagger: { each: CLOSE.itemStagger, from: 'edges' },
+        }, 0);
+      }
+      await out;
+      stopEngine();
+    }
+
+    // the mosaic puts itself together again behind it (this also undoes the camera zoom) ...
     await heroApi.show(PORTAL_VARIANT);
-    // ... and the gallery fades away to show it
-    await gsap.to(g.el, { opacity: 0, duration: CLOSE.fade, ease: 'sine.inOut' });
-    gsap.set(g.el, { visibility: 'hidden' });
+    // ... and it fades away to show it
+    const el = targetEl();
+    await gsap.to(el, { opacity: 0, duration: CLOSE.fade, ease: 'sine.inOut' });
+    gsap.set(el, { visibility: 'hidden' });
     leaveGallery();
+    const back = active;
     state = 'idle';
+    active = null;
+    const door = back && doors.find((d) => d.item.role === back.item.role);   // (the mosaic was rebuilt: look the tile up again)
     if (door) door.el.focus({ preventScroll: true });
   }
 
   function leaveGallery() {
     if (gallery && gallery.box.open) gallery.box.close();
     if (gallery && gallery.detail) gallery.detail.reset();
+    if (page) page.cleanup();
+    gallery = null;
+    page = null;
     main.inert = false;
     root.classList.remove('is-gallery-open');
     hero.classList.remove('is-portal-busy');
@@ -708,7 +848,33 @@ export function initPortal(hero, heroApi) {
       gsap.killTweensOf(gallery.items.map((i) => i.enter));
       gsap.set(gallery.el, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' });
     }
+    if (page) { page.closeStart(); gsap.set(page.el, { opacity: 0, visibility: 'hidden', pointerEvents: 'none' }); }
     leaveGallery();
+    overlay = 0;
     state = 'idle';
+    active = null;
   }
+
+  /* What other files can ask of the portal. */
+  return {
+    /* A page (Projects) that a door of the mosaic opens. It must have:
+     *   el                  its root element (a fixed layer above the gallery)
+     *   load()              promise, resolved when it can be shown
+     *   prepare()           make it ready behind the camera (visible, still transparent; the portal fades `el`)
+     *   playIn(tl, at, fast) add the motion of its contents to the timeline, starting at `at` (fast = no motion)
+     *   opened()            it is now fully shown
+     *   closeStart()        the visitor is leaving: stop its key handling and clicks
+     *   cleanup()           it is hidden again: put everything back
+     *   openOver()          open it over the gallery (from the gallery's nav), with its own fade */
+    registerPage(name, definition) { pages[name] = definition; },
+    /* Leave the page and go back to the mosaic (the × / Esc of a page opened through a door). */
+    closePage() { return close(); },
+    /* True when the page was opened by a door of the mosaic (otherwise it lies over a gallery). */
+    isPageOpen: () => state === 'open' && Boolean(page),
+    /* A page lying over the gallery tells the portal (so the gallery's own keys and drag pause). */
+    setOverlay(on) {
+      overlay = Math.max(0, overlay + (on ? 1 : -1));
+      if (gallery) gallery.el.inert = overlay > 0;
+    },
+  };
 }

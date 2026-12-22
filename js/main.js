@@ -9,8 +9,8 @@ const start = Object.hasOwn(VARIANTS, requested) ? requested : DEFAULT_VARIANT;
 const heroElement = document.querySelector('.hero');
 const hero = initHero(heroElement, start);
 
-// Portal Zoom: the central tile opens the gallery (js/portal.js).
-initPortal(heroElement, hero);
+// Portal Zoom: every button of the mosaic opens through the same zoom (js/portal.js).
+const portal = initPortal(heroElement, hero);
 
-// The "Projects" tile opens the page with all the projects (js/projects.js).
-initProjects(heroElement, document.querySelector('main'));
+// The "Projects" page (js/projects.js) is the one the Projects tile opens.
+initProjects(portal);

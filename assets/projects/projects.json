@@ -1,7 +1,7 @@
 {
   "_help": [
-    "PROJECTS (opens from the 'Projects' tile of the mosaic). Every project of the shop's old website, in the order shown here, one folder of photos each in assets/projects/<slug>/.",
-    "size: how big the project is shown: xl (very big, the most complex / beautiful pieces), l (big), m (normal), s (small, the simple ones). Change it and the page rearranges itself. The ORDER of this list is the order on the page.",
+    "PROJECTS: every project of the shop's old website, in the order shown here, one folder of photos each in assets/projects/<slug>/. This list feeds the CERAMICS gallery (infinite scroll; js/catalog.js places every project by itself from its order and size) and the PROJECTS page (grid).",
+    "size: how big the project is shown: xl (very big, the most complex / beautiful pieces), l (big), m (normal), s (small, the simple ones). Change it and both pages rearrange themselves. The ORDER of this list is the order on the pages.",
     "name = title, tagline = the italic line under the title, facts = the small list on the left [label, value], process = the 'The Process' text.",
     "photos = the pictures in the project's folder, in order: the first one is the cover and the big photo of the detail page; the next ones fill the side photos, the long strip and the picture next to 'The Process'. Fewer than 5 photos: the missing places are filled with close-ups of the same photos.",
     "TO FILL IN: tagline / Technique come from the old Wix description (empty there for the last 22 pieces); 'To be added' = still to write. The generic 'Process' text is the mockup's own text, to replace piece by piece."

@@ -1,9 +1,11 @@
 import { gsap } from './vendor/gsap/index.js';
 import { createDetail, barMarkup } from './detail.js';
+import { loadProjects, toWork, relatedOf, PROJECTS_DIR } from './catalog.js';
 
-/* THE PROJECTS PAGE — opens from the "Projects" tile of the mosaic.
+/* THE PROJECTS PAGE — opens from the "Projects" tile of the mosaic (with the same opening as the other
+ * buttons: js/portal.js) and from the "Projects" button in the gallery's header (it then lies over the gallery).
  *
- * Every project of the shop's old website, on one page, each one as big as it deserves: the most complex and
+ * Every project of the shop's old website on one page, each one as big as it deserves: the most complex and
  * beautiful pieces are shown very big (size "xl"), the simple ones small ("s"). A click on a project opens its
  * detail page (js/detail.js, the same page as the gallery's photos).
  *
@@ -12,68 +14,21 @@ import { createDetail, barMarkup } from './detail.js';
  * Layout: css/projects.css.
  */
 
-const DATA = 'assets/projects/projects.json';
-const DIR = 'assets/projects/';
 const ICON = 'assets/brand/vase-icon.png';        // the vase of the brand logo
-const RELATED = 8;                                 // how many other projects "Related Works" shows
 
 // The header buttons are the same as on the gallery's detail page; here they only take you back to the top (placeholders).
 const NAV = ['Ceramics', 'Vases', 'Sculpture', 'Collections', 'Studio', 'About'].map((label) => ({ label }));
 
-async function fetchJson(url, tries = 3) {
-  let last;
-  for (let n = 0; n < tries; n++) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return await res.json();
-      last = new Error(`Cannot load ${url} (${res.status})`);
-    } catch (err) { last = err; }
-    await new Promise((r) => setTimeout(r, 300 * (n + 1)));
-  }
-  throw last;
-}
-
-/* The detail page of a project, built from its list of photos: the first is the big one, the next ones fill
- * the side photos, the long strip and the picture beside "The Process"; if there are fewer, close-ups of the
- * same photos fill the gaps. */
-function toWork(p) {
-  const ph = p.photos.map((f) => `${p.slug}/${f}`);
-  const L = ph.length;
-  const at = (file, zoom = 1, origin = '50% 50%') => ({ file, zoom, origin });
-  const second = ph[L > 1 ? 1 : 0];
-  return {
-    title: p.name,
-    alt: p.name,
-    file: `${p.slug}/thumb.webp`,                 // what flies out of the grid (already loaded there)
-    detail: {
-      year: 'Isabella',
-      tagline: p.tagline,
-      facts: p.facts,
-      process: { title: 'The Process', text: p.process },
-      images: {
-        main: at(ph[0]),
-        side: [L > 1 ? at(ph[1]) : at(ph[0], 2, '38% 36%'), L > 2 ? at(ph[2]) : at(ph[L > 1 ? 1 : 0], 2.1, '62% 66%')],
-        wide: L > 3 ? at(ph[3], 1.15, '50% 55%') : at(second, 1.3, '50% 56%'),
-        process: L > 4 ? at(ph[4]) : at(second, 1, '50% 55%'),
-      },
-    },
-  };
-}
-
-export function initProjects(hero, main) {
-  const root = document.documentElement;
+export function initProjects(portal) {
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let el = null;            // the page (built the first time it is opened)
-  let page = null;
+  let el = null;            // the page (built the first time it is needed)
   let detail = null;
-  let data = null;
-  let tiles = [];           // { fig, btn, img }
+  const tiles = [];         // { fig, btn, img }
   let built = null;
   let isOpen = false;
+  let mode = null;          // 'door' (opened by the mosaic's tile) | 'over' (laid over the gallery)
   let busy = false;
-  let opener = null;
-  let timeline = null;
   let waiting = [];         // tiles not yet shown (they come in as the visitor scrolls to them)
 
   /* ---------- building ---------- */
@@ -81,8 +36,7 @@ export function initProjects(hero, main) {
   function ensureBuilt() {
     if (!built) {
       built = (async () => {
-        data = await fetchJson(DATA);
-        const projects = data.projects;
+        const projects = await loadProjects();
         el = document.createElement('div');
         el.className = 'projects';
         el.setAttribute('role', 'dialog');
@@ -97,7 +51,6 @@ export function initProjects(hero, main) {
             </header>
             <div class="projects__grid"></div>
           </main>`;
-        page = el.querySelector('.projects__page');
         const grid = el.querySelector('.projects__grid');
         projects.forEach((p, n) => {
           const fig = document.createElement('figure');
@@ -107,7 +60,7 @@ export function initProjects(hero, main) {
           btn.className = 'projects__open';
           btn.setAttribute('aria-label', p.name);
           const img = new Image();
-          img.src = `${DIR}${p.slug}/thumb.webp`;
+          img.src = `${PROJECTS_DIR}${p.slug}/thumb.webp`;
           img.alt = '';
           img.loading = 'lazy';
           img.decoding = 'async';
@@ -124,12 +77,12 @@ export function initProjects(hero, main) {
 
         const works = projects.map(toWork);
         detail = createDetail({
-          dir: DIR,
+          dir: PROJECTS_DIR,
           works,
           nav: NAV,
           icon: ICON,
           reduceMotion,
-          related: (i) => Array.from({ length: Math.min(RELATED, works.length - 1) }, (_, k) => (i + 1 + k) % works.length),
+          related: relatedOf(works.length),
           tileOf: (i) => tiles[i].btn,
           bringIntoView: (i) => {                        // instantly, if the tile is not on screen
             const r = tiles[i].btn.getBoundingClientRect();
@@ -139,14 +92,14 @@ export function initProjects(hero, main) {
           },
           onShow: () => { el.inert = true; },
           onHide: () => { el.inert = false; el.focus({ preventScroll: true }); },
-          onNavigate: () => gsap.to(el, { scrollTop: 0, duration: 0.9, ease: 'power3.inOut' }),
+          onNavigate: toTop,
         });
         document.body.append(detail.el);
 
         el.addEventListener('click', (e) => {
           if (!isOpen || e.target.closest('.projects__open')) return;
-          if (e.target.closest('[data-back]') || e.target.closest('.detail__back')) { e.preventDefault(); close(); return; }
-          if (e.target.closest('[data-nav]') && !busy) gsap.to(el, { scrollTop: 0, duration: 0.9, ease: 'power3.inOut' });
+          if (e.target.closest('[data-back]') || e.target.closest('.detail__back')) { e.preventDefault(); requestClose(); return; }
+          if (e.target.closest('[data-nav]') && !busy) toTop();
         });
       })();
       built.catch((err) => { built = null; console.warn('[projects] could not be loaded:', err); });
@@ -154,21 +107,26 @@ export function initProjects(hero, main) {
     return built;
   }
 
+  const toTop = () => gsap.to(el, { scrollTop: 0, duration: 0.9, ease: 'power3.inOut' });
+
   /* ---------- motion ---------- */
 
+  const head = () => [...el.querySelectorAll('.projects__head [data-r]')];
+  const bar = () => el.querySelector('.detail__bar');
   const hideText = (nodes) => gsap.set(nodes, { opacity: 0, y: 26 });
-  const showText = (nodes, delay = 0) => gsap.to(nodes, { opacity: 1, y: 0, duration: 0.95, ease: 'power4.out', stagger: 0.07, delay, clearProps: 'transform,opacity' });
+  const showText = (nodes) => gsap.to(nodes, { opacity: 1, y: 0, duration: 0.95, ease: 'power4.out', stagger: 0.07, clearProps: 'transform,opacity' });
+  const caption = (t) => t.fig.querySelector('figcaption');
 
   const hideTile = (t) => {
     gsap.set(t.btn, { clipPath: 'inset(100% 0% 0% 0%)' });
     gsap.set(t.img, { scale: 1.22 });
-    gsap.set(t.fig.querySelector('figcaption'), { opacity: 0 });
+    gsap.set(caption(t), { opacity: 0 });
   };
   const showTile = (t, delay) => {
     gsap.timeline({ delay })
       .to(t.btn, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.out', clearProps: 'clipPath' }, 0)
       .to(t.img, { scale: 1, duration: 1.5, ease: 'power3.out', clearProps: 'transform' }, 0)
-      .to(t.fig.querySelector('figcaption'), { opacity: 1, duration: 0.8, ease: 'power2.out', clearProps: 'opacity' }, 0.45);
+      .to(caption(t), { opacity: 1, duration: 0.8, ease: 'power2.out', clearProps: 'opacity' }, 0.45);
   };
 
   // tiles come in as they are scrolled to (watched by hand: see the note in js/detail.js)
@@ -183,78 +141,99 @@ export function initProjects(hero, main) {
     if (!waiting.length) el.removeEventListener('scroll', check);
   }
 
-  function arm() {
-    if (reduceMotion()) return;
-    waiting = tiles.slice();
-    waiting.forEach(hideTile);
-    el.addEventListener('scroll', check, { passive: true });
+  function stopReveal() {
+    el.removeEventListener('scroll', check);
+    waiting = [];
   }
 
-  /* ---------- open / close ---------- */
+  /* ---------- the page, as the portal and the gallery's nav use it ---------- */
 
-  async function open(from) {
-    if (isOpen || busy) return;
-    busy = true;
+  function prepare() {
     isOpen = true;
-    opener = from;
-    try { await ensureBuilt(); } catch (err) { isOpen = false; busy = false; return; }
-    const slow = !reduceMotion();
-    main.inert = true;
-    root.classList.add('is-projects-open');
     el.scrollTop = 0;
-    gsap.set(el, { visibility: 'visible', opacity: 0, pointerEvents: 'auto' });
-    const bar = el.querySelector('.detail__bar');
-    const head = [...el.querySelectorAll('.projects__head [data-r]')];
+    gsap.set(el, { visibility: 'visible', opacity: 0.01, pointerEvents: 'none' });
+    if (!reduceMotion()) {
+      hideText(head());
+      gsap.set(bar(), { opacity: 0, y: -16 });
+      waiting = tiles.slice();
+      waiting.forEach(hideTile);
+      el.addEventListener('scroll', check, { passive: true });
+    }
+  }
+
+  function playIn(tl, at, fast) {
+    if (fast || reduceMotion()) return;
+    tl.to(bar(), { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out', clearProps: 'transform,opacity' }, at + 0.7);
+    tl.add(() => showText(head()), at);
+    tl.call(check, null, at + 0.5);
+  }
+
+  function opened() {
+    busy = false;
+    gsap.set(el, { pointerEvents: 'auto' });
     document.addEventListener('keydown', onKey);
     el.focus({ preventScroll: true });
-    if (slow) {
-      hideText(head);
-      gsap.set(bar, { opacity: 0, y: -16 });
-      arm();
-    }
-    timeline = gsap.timeline({ onComplete: () => { timeline = null; busy = false; } });
-    timeline.to(el, { opacity: 1, duration: slow ? 0.7 : 0.3, ease: 'sine.inOut' }, 0);
-    if (slow) {
-      timeline
-        .to(bar, { opacity: 1, y: 0, duration: 0.9, ease: 'power4.out', clearProps: 'transform,opacity' }, 0.4)
-        .add(showText(head), 0.45)
-        .call(check, null, 0.55);
-    }
   }
 
-  function finish() {
-    el.removeEventListener('scroll', check);
-    gsap.set(el, { visibility: 'hidden', opacity: 0, pointerEvents: 'none' });
-    tiles.forEach((t) => { gsap.set([t.btn, t.img, t.fig.querySelector('figcaption')], { clearProps: 'clipPath,transform,opacity' }); });
-    waiting = [];
-    main.inert = false;
-    root.classList.remove('is-projects-open');
+  function closeStart() {
     document.removeEventListener('keydown', onKey);
+    gsap.set(el, { pointerEvents: 'none' });
+    isOpen = false;
+  }
+
+  function cleanup() {
+    stopReveal();
+    gsap.set(el, { visibility: 'hidden', opacity: 0, pointerEvents: 'none' });
+    tiles.forEach((t) => gsap.set([t.btn, t.img, caption(t)], { clearProps: 'clipPath,transform,opacity' }));
+    gsap.set([bar(), ...head()], { clearProps: 'transform,opacity' });
     isOpen = false;
     busy = false;
-    timeline = null;
-    if (opener) opener.focus({ preventScroll: true });
+    mode = null;
   }
 
-  function close() {
-    if (!isOpen || busy || detail.isOpen) return;
+  // laid over the open gallery (its "Projects" button): its own fade
+  async function openOver() {
+    if (isOpen || busy) return;
     busy = true;
-    timeline = gsap.timeline({ onComplete: finish });
-    timeline.to(el, { opacity: 0, duration: reduceMotion() ? 0.25 : 0.7, ease: 'sine.inOut' });
+    try { await ensureBuilt(); } catch (err) { busy = false; return; }
+    mode = 'over';
+    portal.setOverlay(true);
+    prepare();
+    const tl = gsap.timeline({ onComplete: opened });
+    tl.to(el, { opacity: 1, duration: reduceMotion() ? 0.3 : 0.7, ease: 'sine.inOut' }, 0);
+    playIn(tl, 0.45);
+  }
+
+  function closeOver() {
+    if (busy || !isOpen) return;
+    busy = true;
+    closeStart();
+    gsap.to(el, {
+      opacity: 0, duration: reduceMotion() ? 0.25 : 0.6, ease: 'sine.inOut',
+      onComplete: () => { cleanup(); portal.setOverlay(false); },
+    });
+  }
+
+  function requestClose() {
+    if (detail && detail.isOpen) return;
+    if (mode === 'over') closeOver();
+    else portal.closePage();                          // opened by the mosaic: back to the mosaic
   }
 
   function onKey(e) {
     if (e.key !== 'Escape' || !isOpen || detail.isOpen) return;
     e.preventDefault();
-    close();
+    requestClose();
   }
 
-  /* The "Projects" tile of the mosaic (its link is #projects). */
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href="#projects"]');
-    if (!a || !hero.contains(a)) return;
-    e.preventDefault();
-    if (hero.classList.contains('is-portal-busy')) return;
-    open(a);
-  }, true);
+  portal.registerPage('projects', {
+    get el() { return el; },
+    load: ensureBuilt,
+    prepare() { mode = 'door'; busy = true; prepare(); },
+    playIn,
+    opened,
+    closeStart,
+    cleanup,
+    openOver,
+  });
 }

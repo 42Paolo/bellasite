@@ -459,9 +459,9 @@ export function createDetail({ dir, works, nav, icon, reduceMotion, tileOf, brin
   }
 
   // every picture that belongs only to the detail pages is fetched quietly in the background
-  function preload() {
+  function preload(limit = Infinity) {                  // (only the first `limit` works: with many projects the rest load when opened)
     const files = new Set();
-    works.forEach((w) => {
+    works.slice(0, limit).forEach((w) => {
       const im = w.detail.images;
       [im.main, ...im.side, im.wide, im.process].forEach((s) => files.add(s.file));
     });
