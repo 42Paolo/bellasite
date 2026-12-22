@@ -1,0 +1,488 @@
+{
+  "_help": [
+    "PROJECTS (opens from the 'Projects' tile of the mosaic). Every project of the shop's old website, in the order shown here, one folder of photos each in assets/projects/<slug>/.",
+    "size: how big the project is shown: xl (very big, the most complex / beautiful pieces), l (big), m (normal), s (small, the simple ones). Change it and the page rearranges itself. The ORDER of this list is the order on the page.",
+    "name = title, tagline = the italic line under the title, facts = the small list on the left [label, value], process = the 'The Process' text.",
+    "photos = the pictures in the project's folder, in order: the first one is the cover and the big photo of the detail page; the next ones fill the side photos, the long strip and the picture next to 'The Process'. Fewer than 5 photos: the missing places are filled with close-ups of the same photos.",
+    "TO FILL IN: tagline / Technique come from the old Wix description (empty there for the last 22 pieces); 'To be added' = still to write. The generic 'Process' text is the mockup's own text, to replace piece by piece."
+  ],
+  "projects": [
+    {
+      "slug": "classical-tea-set",
+      "name": "Classical Tea Set",
+      "size": "xl",
+      "tagline": "Full Porcelain Tea set including four teacups, four saucers, and one large teapot. Specially glazed with handmade reactive glaze.",
+      "facts": [["Technique", "Porcelain"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp", "07.webp", "08.webp", "09.webp"]
+    },
+    {
+      "slug": "bubbly",
+      "name": "Bubbly",
+      "size": "s",
+      "tagline": "Hand thrown floral vase.",
+      "facts": [["Technique", "Hand thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "ruffle-cup",
+      "name": "Ruffle Cup",
+      "size": "s",
+      "tagline": "Wheel thrown water cup with black glaze.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "daisy-mug",
+      "name": "Daisy mug",
+      "size": "m",
+      "tagline": "Thrown mug.",
+      "facts": [["Technique", "Thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "eternal",
+      "name": "Eternal",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "feu-de-bois",
+      "name": "Feu de bois",
+      "size": "m",
+      "tagline": "Wood fired vessel.",
+      "facts": [["Technique", "Woodfired"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "point-break",
+      "name": "Point Break",
+      "size": "l",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "the-porch-mug",
+      "name": "The Porch mug",
+      "size": "s",
+      "tagline": "Hand thrown mug with layered glaze.",
+      "facts": [["Technique", "Hand thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "galaxy-bowl",
+      "name": "Galaxy Bowl",
+      "size": "m",
+      "tagline": "Wheel thrown bowl.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "di-frutta",
+      "name": "Di Frutta",
+      "size": "m",
+      "tagline": "Large wheel thrown bowl with purple oxide.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "les-petite-fleur",
+      "name": "Les Petite Fleur",
+      "size": "l",
+      "tagline": "Wheel thrown vase with spiral brown and white clay and handbuilt accent flowers.",
+      "facts": [["Technique", "Wheel thrown, Handbuilt"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "creme-arancia",
+      "name": "Creme Arancia",
+      "size": "m",
+      "tagline": "Soda fired set of wheel thrown bowls with shino glaze.",
+      "facts": [["Technique", "Soda fired, Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "simple-nothings",
+      "name": "Simple Nothings",
+      "size": "s",
+      "tagline": "Medium wheelthrown bowl.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "cacao",
+      "name": "Cacao",
+      "size": "m",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "into-the-woods",
+      "name": "Into The Woods",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "plotting-for-potting",
+      "name": "Plotting for Potting",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "soda-vase",
+      "name": "Soda vase",
+      "size": "m",
+      "tagline": "Soda fired wheel thrown vase with shino glaze.",
+      "facts": [["Technique", "Soda fired, Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp"]
+    },
+    {
+      "slug": "sunflower",
+      "name": "Sunflower",
+      "size": "m",
+      "tagline": "Wheelthrown ripple plate.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "donut-rouge",
+      "name": "Donut Rouge",
+      "size": "xl",
+      "tagline": "Wheel thrown donut vase with exposed floral stem in vibrant red glaze.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "marshmellow",
+      "name": "Marshmellow",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "salt-flats",
+      "name": "Salt Flats",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp"]
+    },
+    {
+      "slug": "serene-skies",
+      "name": "Serene Skies",
+      "size": "l",
+      "tagline": "Waved rimmed cereal bowl.",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "drippy-chip-n-dip",
+      "name": "Drippy Chip-n-Dip",
+      "size": "l",
+      "tagline": "Wheel thrown chip and dip serving platter with purple drip design.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "raw-luster",
+      "name": "Raw Luster",
+      "size": "m",
+      "tagline": "Small wheel thrown bowl with pearlescent glaze on inside and raw clay on outside.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "black-beauty",
+      "name": "Black Beauty",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "gradient-growth",
+      "name": "Gradient Growth",
+      "size": "s",
+      "tagline": "Small wheelthrown planter.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "brook-mugs",
+      "name": "Brook Mugs",
+      "size": "m",
+      "tagline": "Set of wheel thrown textured mugs.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "winnies-honey-pot",
+      "name": "Winnie's Honey Pot",
+      "size": "m",
+      "tagline": "Ribbed honey pot thrown with red terracotta.",
+      "facts": [["Technique", "Thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "cumulus-cup",
+      "name": "Cumulus Cup",
+      "size": "s",
+      "tagline": "Small wheel thrown bubble cup.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "piatto-viola",
+      "name": "Piatto Viola",
+      "size": "m",
+      "tagline": "Large wheel thrown serving platter with purple oxide.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "lip-dip",
+      "name": "Lip Dip",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "woodfired-kiln",
+      "name": "Woodfired Kiln",
+      "size": "xl",
+      "tagline": "This work is an ode to the process and time dedicated to a woodfire kiln.",
+      "facts": [["Technique", "Woodfired"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "This work is an ode to the process and time dedicated to a woodfire kiln. It is the physical result of this firing, showing the uniqueness of the process of the woodfire using mixed media of the ceramic work combined with fiberglass insulation, and glazed with raw ash from the burning wood alone. The firing process for this piece is over 48 hours of constant tending to the fire, making this work one of love and patience.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "symmetrical-poppies",
+      "name": "Symmetrical Poppies",
+      "size": "l",
+      "tagline": "Large woodfired vase with floral carvings.",
+      "facts": [["Technique", "Woodfired"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "stratified",
+      "name": "Stratified",
+      "size": "m",
+      "tagline": "Twin set of ribbed bowls.",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "toasted-citrus",
+      "name": "Toasted Citrus",
+      "size": "s",
+      "tagline": "Medium wheelthrown bowl.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "pouring-pitcher",
+      "name": "Pouring Pitcher",
+      "size": "m",
+      "tagline": "Wheel thrown pitcher with cobalt designs.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "admiral-vessel",
+      "name": "Admiral vessel",
+      "size": "m",
+      "tagline": "Large wheel thrown vase or center piece with texture.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "sea-and-sand",
+      "name": "Sea & Sand",
+      "size": "l",
+      "tagline": "Blue glazed donut vase.",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "fifteen-again",
+      "name": "Fifteen again",
+      "size": "l",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "ash-house",
+      "name": "Ash House",
+      "size": "s",
+      "tagline": "Wheel thrown ashtray.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "cloud",
+      "name": "Cloud",
+      "size": "m",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "raw-ribs",
+      "name": "Raw Ribs",
+      "size": "xl",
+      "tagline": "A three tiered raw clay lamp base or art piece; wheel thrown with carvings.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp"]
+    },
+    {
+      "slug": "a-wonky-moment",
+      "name": "A Wonky Moment",
+      "size": "l",
+      "tagline": "Abstracted cake plate, warped but beautiful.",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "ignition",
+      "name": "Ignition",
+      "size": "l",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "driftwood",
+      "name": "Driftwood",
+      "size": "s",
+      "tagline": "Handmade bottle ceramic vase.",
+      "facts": [["Technique", "Handmade"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "observant-eyes",
+      "name": "Observant Eyes",
+      "size": "m",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "midnights",
+      "name": "Midnights",
+      "size": "l",
+      "tagline": "Set of three wheel thrown vases.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp"]
+    },
+    {
+      "slug": "girl-power",
+      "name": "Girl Power",
+      "size": "m",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "palette-plates",
+      "name": "Palette Plates",
+      "size": "m",
+      "tagline": "Colorful wheelthrown childhood plates using underglaze.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "sweet-tea",
+      "name": "Sweet Tea",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp"]
+    },
+    {
+      "slug": "petit-decolletage",
+      "name": "Petit Décolletage",
+      "size": "m",
+      "tagline": "Small wheel thrown vase set.",
+      "facts": [["Technique", "Wheel thrown"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp"]
+    },
+    {
+      "slug": "glass-half-full",
+      "name": "Glass Half Full",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    },
+    {
+      "slug": "river-ripples",
+      "name": "River Ripples",
+      "size": "s",
+      "tagline": "",
+      "facts": [["Technique", "To be added"], ["Dimensions", "To be added"], ["Collection", "The Collection"]],
+      "process": "Each piece is shaped and glazed by hand in my studio, where traditional techniques meet a personal, contemporary language.",
+      "photos": ["01.webp", "02.webp", "03.webp"]
+    }
+  ]
+}

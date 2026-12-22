@@ -1,5 +1,6 @@
 import { gsap } from './vendor/gsap/index.js';
 import { wait, decodeWithRetry } from './hero.js';
+import { createDetail } from './detail.js';
 
 /* PORTAL ZOOM — only on the "Scomposto" mosaic.
  *
@@ -34,6 +35,17 @@ const NAV = [
   { label: 'Projects', work: 5 },
   { label: 'About', about: true },
 ];
+
+// The header of the detail page (the page that opens when a photo is clicked): same kind of buttons, placeholders as well.
+const DETAIL_NAV = [
+  { label: 'Ceramics', top: true },
+  { label: 'Vases', work: 1 },
+  { label: 'Sculpture', work: 2 },
+  { label: 'Collections', work: 5 },
+  { label: 'Studio', work: 7 },
+  { label: 'About', about: true },
+];
+const DETAIL_ICON = 'assets/brand/vase-icon.png';     // the vase of the brand logo
 
 const OPEN = {
   doorOut: 0.6,         // s: the tile vanishes
@@ -253,6 +265,7 @@ export function initPortal(hero, heroApi) {
       btn.className = 'gallery__work-open';
       const img = makeImage(`${GALLERY_DIR}${w.file}`, w.title);
       if (w.crop) {
+        btn.classList.add('is-cropped');
         btn.style.aspectRatio = String(w.crop.ratio);
         img.style.scale = String(w.crop.zoom);
         img.style.transformOrigin = w.crop.origin;
@@ -261,7 +274,7 @@ export function initPortal(hero, heroApi) {
       const cap = document.createElement('figcaption');
       cap.textContent = `${String(n + 1).padStart(2, '0')}    ${w.title}`;
       fig.append(btn, cap);
-      btn.addEventListener('click', () => openBox(g, { src: `${GALLERY_DIR}${w.file}`, title: w.title, alt: w.alt || w.title }));
+      btn.addEventListener('click', () => g.detail.open(n, btn));      // the detail page (js/detail.js)
       const item = makeItem('work', spec, fig, (d) => 1 + (d - 1) * 0.52);
       item.img = img;
       return item;
@@ -291,6 +304,19 @@ export function initPortal(hero, heroApi) {
     back.addEventListener('click', close);
 
     const g = { el, scene, bar, back, hint, box, boxBody, data, works, shards, items, floats: [], loop: 0, hintShown: false };
+    g.detail = createDetail({
+      dir: GALLERY_DIR,
+      works: data.works,
+      nav: DETAIL_NAV,
+      icon: DETAIL_ICON,
+      reduceMotion,
+      tileOf: (i) => works[i].el.querySelector('.gallery__work-open'),
+      bringIntoView: (i) => bringIntoView(g, i),
+      onShow: () => { g.el.inert = true; g.floats.forEach((f) => f.pause()); },
+      onHide: () => { g.el.inert = false; g.floats.forEach((f) => f.resume()); },
+      onNavigate: (entry) => { if (entry.about) openBox(g, { about: true }); else goTo(g, entry.top ? null : entry.work); },
+    });
+    document.body.append(g.detail.el);
     attachScrollInput(g);
     el.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
       const n = NAV[b.dataset.nav];
@@ -301,6 +327,7 @@ export function initPortal(hero, heroApi) {
 
     // Every picture decoded before the gallery can ever open, so nothing pops in.
     await Promise.all(items.map((i) => decodeWithRetry(i.img, i.img.getAttribute('src'))));
+    g.detail.preload();
     return g;
   }
 
@@ -389,7 +416,7 @@ export function initPortal(hero, heroApi) {
   }
 
   document.addEventListener('keydown', (e) => {
-    if (state !== 'open' || !gallery || gallery.box.open) return;     // (Esc closes the enlarged view first)
+    if (state !== 'open' || !gallery || gallery.box.open || gallery.detail.isOpen) return;     // (Esc closes the enlarged view / the detail page first)
     if (e.key === 'Escape') { close(); return; }
     const page = window.innerHeight * 0.8;
     let step;
@@ -448,6 +475,21 @@ export function initPortal(hero, heroApi) {
     gsap.killTweensOf(engine);
     gsap.to(engine, { target: engine.scroll + wrap(wanted - engine.scroll, L), duration: 1.5, ease: 'power3.inOut', overwrite: true });
     hideHint(g);
+  }
+
+  /* Instantly (no motion): scroll so that a work is in the middle of the screen, unless it is on screen already. */
+  function bringIntoView(g, workIndex) {
+    const r = g.works[workIndex].el.querySelector('.gallery__work-open').getBoundingClientRect();
+    const H = window.innerHeight;
+    const cy = (r.top + r.bottom) / 2;
+    if (cy > 0 && cy < H) return;
+    const L = (g.loop * H) / 100;
+    const w = g.works[workIndex];
+    const wanted = (w.c < 100 ? (w.c - 50) / w.speed : w.c - 50) * (H / 100);
+    gsap.killTweensOf(engine);
+    engine.scroll += wrap(wanted - engine.scroll, L);
+    engine.target = engine.scroll;
+    render(g, true);
   }
 
   function onResize() {
@@ -651,6 +693,7 @@ export function initPortal(hero, heroApi) {
 
   function leaveGallery() {
     if (gallery && gallery.box.open) gallery.box.close();
+    if (gallery && gallery.detail) gallery.detail.reset();
     main.inert = false;
     root.classList.remove('is-gallery-open');
     hero.classList.remove('is-portal-busy');

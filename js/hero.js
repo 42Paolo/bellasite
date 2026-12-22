@@ -11,9 +11,9 @@ import { gsap } from './vendor/gsap/index.js';
  * The final, assembled state is exactly the artwork; the animation only changes
  * where the pieces start from.
  *
- * Variants: the same 46 pieces exist in two colour versions ("light" and "dark").
- * Each lives in its own folder with its own coordinate.json. To add a version,
- * drop a new folder in assets/hero/ and register it in VARIANTS below.
+ * Variants: only "scomposto" is kept (the other versions - light, dark, cocci2, cocci4k, intero - were
+ * removed; they are still in the git history). Each version lives in its own folder with its own
+ * coordinate.json. To add one, drop a new folder in assets/hero/ and register it in VARIANTS below.
  *
  * Why it looks smooth (keep these if you tweak the motion):
  *  - Every piece moves with ONE tween (x, y, rotation, scale) and ONE ease, so the motion is coherent.
@@ -27,14 +27,9 @@ import { gsap } from './vendor/gsap/index.js';
  */
 
 export const VARIANTS = {
-  light: 'assets/hero/light/',
-  dark: 'assets/hero/dark/',
-  cocci2: 'assets/hero/cocci2/',
-  cocci4k: 'assets/hero/cocci4k/',
   scomposto: 'assets/hero/scomposto/',   // big tiles are SVG (vector lettering), shards are WebP
-  intero: 'assets/hero/intero/',         // same, but the whole mosaic: complete edge pieces + a margin around
 };
-export const DEFAULT_VARIANT = 'light';
+export const DEFAULT_VARIANT = 'scomposto';
 
 /* coordinate.json of each variant: { width, height, background?, pieces: [{ file, x, y, w, h }] }
  * - width / height: size in px of the artwork canvas (every x, y, w, h is in these px)

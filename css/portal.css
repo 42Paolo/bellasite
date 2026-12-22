@@ -40,7 +40,7 @@ html.is-gallery-open { overflow: hidden; }
 .gallery {
   position: fixed;
   inset: 0;
-  z-index: 5;                      /* under the presentation switch (z-index 10) */
+  z-index: 5;
   overflow: hidden;
   visibility: hidden;
   opacity: 0;
@@ -91,6 +91,7 @@ html.is-gallery-open { overflow: hidden; }
 
 .gallery__work-open { display: block; width: 100%; overflow: hidden; }
 .gallery__work-open .gallery__img { width: 100%; transition: scale 0.7s; }
+.gallery__work-open.is-cropped .gallery__img { height: 100%; object-fit: cover; }   /* a cropped work (see "crop" in gallery.json) fills its frame */
 .gallery__work-open:hover .gallery__img { scale: 1.04; }
 
 .gallery__work figcaption {
